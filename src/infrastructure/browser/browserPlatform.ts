@@ -1,4 +1,5 @@
 import type { AssetStore, RandomSource } from '../../application/ports';
+import { listenTouchControls } from '../html/touchControls';
 import { createLoadingProgress, createPictureStore } from '../images/pictureStore';
 import { type BrowserScreen, createGameScreen } from '../screen/gameScreen';
 
@@ -21,6 +22,7 @@ interface BrowserPlatform {
   requestFrames: (onFrame: (time: number) => void) => void;
   onResize: (handler: () => void) => void;
   listenKeys: (listener: KeyListener) => void;
+  listenTouchControls: (listener: KeyListener) => void;
 }
 
 function requestFrames(window: Window, onFrame: (time: number) => void): void {
@@ -65,5 +67,6 @@ export function createBrowserPlatform(setting: BrowserSetting): BrowserPlatform 
     requestFrames: (onFrame) => requestFrames(window, onFrame),
     onResize: (handler) => window.addEventListener('resize', handler),
     listenKeys: (listener) => listenKeys(window, listener),
+    listenTouchControls: (listener) => listenTouchControls(window.document, listener),
   };
 }

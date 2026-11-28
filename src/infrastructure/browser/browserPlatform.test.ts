@@ -54,6 +54,20 @@ describe('createBrowserPlatform', () => {
     expect([prevented, released]).toEqual([[true, false], ['ArrowDown']]);
   });
 
+  it('화면의 점프 버튼을 누르면 터치 조작이 키를 누른다', () => {
+    fakeBrowser();
+    const press = vi.fn();
+    createBrowserPlatform({
+      window,
+      random: Math.random,
+      isDevelopment: true,
+    }).listenTouchControls({ press, release: vi.fn(), releaseAll: vi.fn() });
+    document
+      .getElementById('touch-jump')
+      ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+    expect(press).toHaveBeenCalledWith('KeyX');
+  });
+
   it('창 크기가 바뀌면 알린다', () => {
     fakeBrowser();
     const handler = vi.fn();

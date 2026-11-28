@@ -2,7 +2,7 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="description" content="붉은 달 아래 묘지와 교회를 지나 종탑의 종을 멈추는 2D 메트로배니아 게임" />
     <meta name="theme-color" content="#07041a" />
     <title>Crimson Knell</title>
@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="/styles/hud.css" />
     <link rel="stylesheet" href="/styles/help.css" />
     <link rel="stylesheet" href="/styles/game-over.css" />
+    <link rel="stylesheet" href="/styles/touch.css" />
     <link rel="stylesheet" href="/styles/developer-information.css" />
   </head>
   <body>
@@ -81,6 +82,11 @@
       <h2 class="screen-heading">붉은 달이 졌습니다</h2>
       <p class="screen-prompt">Z 또는 Enter: 타이틀로</p>
     </section>
+    <div id="touch-controls" class="touch-controls" aria-hidden="true">
+      <div id="touch-stick" class="touch-stick"><div id="touch-stick-knob" class="touch-stick-knob"></div></div>
+      <button id="touch-attack" class="touch-button touch-attack" type="button" tabindex="-1">Z</button>
+      <button id="touch-jump" class="touch-button touch-jump" type="button" tabindex="-1">X</button>
+    </div>
     <pre id="developer-information" class="developer-information"></pre>
     <script type="module" src="/src/main.ts"></script>
     <script async data-id="101513671" src="https://static.getclicky.com/js"></script>

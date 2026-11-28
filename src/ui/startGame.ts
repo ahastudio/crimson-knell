@@ -6,7 +6,7 @@ import { resizeView } from '../application/resizeView';
 import { startPlay } from '../application/startPlay';
 import type { Game, Input } from '../domain/shared/types';
 import { countSteps, createFrameClock, type FrameClock } from './frameClock';
-import { bindKeyboard } from './keyboard';
+import { bindKeyboard, bindTouchControls } from './keyboard';
 import type { Platform } from './platform';
 
 export interface App {
@@ -47,6 +47,7 @@ async function loadApp(app: App): Promise<void> {
 
 function bindPlatform(app: App): void {
   bindKeyboard(app.platform, app.controls);
+  bindTouchControls(app.platform, app.controls);
   app.platform.onResize(() => resizeView(app.game, app.platform.screen.fit()));
   app.platform.screen.onStart(() => startPlay(app.game));
   app.platform.requestFrames((time) => runFrame(app, time));

@@ -27,6 +27,14 @@ describe('시작과 로딩', () => {
   });
 });
 
+describe('터치 조작', () => {
+  it('시작하면 터치 조작도 받는다', () => {
+    const platform = createFakePlatform();
+    startGame(platform);
+    expect(platform.recorded.touchListeners.length).toBe(1);
+  });
+});
+
 describe('프레임', () => {
   it('준비되기 전의 프레임은 보이기만 하고 갱신하지 않는다', () => {
     const platform = createFakePlatform();

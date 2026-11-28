@@ -78,6 +78,7 @@
 - `src/domain/enemies/createEnemy.test.ts` (새로 생성)
 - `src/infrastructure/canvas/drawHud.test.ts` (새로 생성)
 - `tests/e2e/boss.spec.ts` (새로 생성)
+- `tests/e2e/touchControls.spec.ts` (새로 생성)
 
 ## Test Results
 

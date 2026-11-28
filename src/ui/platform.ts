@@ -22,4 +22,5 @@ export interface Platform {
   requestFrames: (onFrame: (time: number) => void) => void;
   onResize: (handler: () => void) => void;
   listenKeys: (listener: KeyListener) => void;
+  listenTouchControls: (listener: KeyListener) => void;
 }

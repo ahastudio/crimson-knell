@@ -6,7 +6,7 @@ const PROP_PICTURES = '**/assets/sprites/props/*.png';
 const START_PRESS_SECONDS = 0.1;
 const MAIN_SCRIPT = '**/src/main.ts*';
 const LOADING_BACKGROUND = 'rgb(7, 4, 26)';
-const STYLE_SHEET_COUNT = 7;
+const STYLE_SHEET_COUNT = 8;
 
 interface LoadingState {
   scene: string;

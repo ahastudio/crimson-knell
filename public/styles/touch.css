@@ -1,0 +1,99 @@
+.touch-controls {
+  display: none;
+}
+@media (pointer: coarse) {
+  .touch-controls {
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+}
+.touch-stick,
+.touch-button {
+  --glow: rgba(232, 160, 180, 0.35);
+  position: fixed;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-stick {
+  --stick-size: clamp(112px, 30vh, 168px);
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: var(--stick-size);
+  height: var(--stick-size);
+  box-sizing: border-box;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 38%, rgba(217, 200, 255, 0.12) 39%, transparent 41%),
+    radial-gradient(circle at 50% 35%, rgba(60, 30, 80, 0.7), rgba(10, 6, 24, 0.82) 70%);
+  box-shadow:
+    0 0 18px var(--glow),
+    inset 0 0 14px rgba(0, 0, 0, 0.7),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+.touch-stick-knob {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: radial-gradient(circle at 35% 30%, #ffd6e2, var(--accent) 45%, #9c3f63 100%);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.6),
+    0 0 12px var(--glow);
+  transform: translate(calc(var(--stick-x, 0) * 65%), calc(var(--stick-y, 0) * 65%));
+}
+.touch-button {
+  --button-size: clamp(64px, 18vh, 96px);
+  width: var(--button-size);
+  height: var(--button-size);
+  box-sizing: border-box;
+  border: 2px solid rgba(217, 200, 255, 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, rgba(120, 40, 70, 0.85), rgba(26, 8, 28, 0.9) 75%);
+  color: var(--ink);
+  font: 400 calc(var(--button-size) * 0.5) / 1 var(--title-font);
+  text-shadow: 0 0 10px rgba(232, 160, 180, 0.8);
+  box-shadow:
+    0 0 16px var(--glow),
+    0 4px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 12px rgba(0, 0, 0, 0.6),
+    inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    transform 60ms ease-out,
+    background 60ms ease-out;
+}
+.touch-button.is-pressed {
+  transform: translateY(3px) scale(0.94);
+  background: radial-gradient(circle at 50% 35%, #ffd6e2, var(--accent) 55%, #b04a6d 100%);
+  color: #2a0c1c;
+  text-shadow: none;
+  box-shadow:
+    0 0 24px rgba(232, 160, 180, 0.8),
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 10px rgba(255, 255, 255, 0.35);
+}
+.touch-jump {
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--button-size) * 0.9);
+}
+.touch-attack {
+  right: calc(max(20px, env(safe-area-inset-right)) + var(--button-size) * 1.15);
+  bottom: max(24px, env(safe-area-inset-bottom));
+}
+@media (orientation: portrait) {
+  .touch-button {
+    --button-size: clamp(60px, 17vw, 76px);
+  }
+  .touch-jump {
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--button-size) * 1.25);
+  }
+  .touch-attack {
+    right: max(20px, env(safe-area-inset-right));
+  }
+}

@@ -17,7 +17,7 @@ src/
 ├── main.ts                 Composition Root
 ├── ui/                     UI Layer (Controller)
 │   ├── startGame.ts
-│   ├── keyboard.ts
+│   ├── keyboard.ts             키보드와 터치 조작을 입력에 모음
 │   ├── developerHooks.ts
 │   ├── frameClock.ts
 │   └── platform.ts
@@ -53,7 +53,7 @@ tests/
 
 | Layer | 폴더 | 하는 일 |
 | --- | --- | --- |
-| UI Layer | `src/ui` | Controller. 키 입력, animation frame, 시작 버튼, 개발용 hook을 받아 Use Case를 부른다. 브라우저는 `Platform`(`src/ui/platform.ts`)으로 넘겨받는다 |
+| UI Layer | `src/ui` | Controller. 키 입력, 터치 조작(스틱과 버튼), animation frame, 시작 버튼, 개발용 hook을 받아 Use Case를 부른다. 브라우저는 `Platform`(`src/ui/platform.ts`)으로 넘겨받는다 |
 | Application Layer | `src/application` | Use Case가 드러나는 곳(Screaming Architecture). 파일 하나에 Use Case 하나이고, Domain Layer를 부르는 순서만 정한다. 바깥에 바라는 것은 Port(`ports.ts`)로 정한다 |
 | Domain Layer | `src/domain` | 게임 규칙 전부. 이동, 공격, 적, 방, scene, 한 step의 갱신 순서까지 |
 | Infrastructure Layer | `src/infrastructure` | Port의 Adapter(`GameScreen`, `AssetStore`)와 기술 기반(canvas, HTML overlay, image loading, browser event). UI Layer가 쓰는 브라우저 `Platform`도 만든다 |
@@ -70,7 +70,7 @@ Port는 Application Layer가 정한다.
 | `RandomSource` | 안 → 바깥 | `src/application/ports.ts` | `Math.random`(`src/main.ts`), 테스트는 고정 함수 |
 
 - Use Case는 Port만 안다. 어떤 기술로 구현되는지 모른다.
-- UI Layer가 바깥에서 받는 것도 같다. `Platform`(screen, assets, random, frames, resize, keys)을 UI Layer가 타입으로 정하고, 브라우저용은 `src/infrastructure/browser/browserPlatform.ts`가 같은 모양으로 만든다. 두 Layer는 서로 import하지 않고, 모양이 맞는지는 `src/main.ts`에서 TypeScript가 확인한다.
+- UI Layer가 바깥에서 받는 것도 같다. `Platform`(screen, assets, random, frames, resize, keys, touch controls)을 UI Layer가 타입으로 정하고, 브라우저용은 `src/infrastructure/browser/browserPlatform.ts`가 같은 모양으로 만든다. 두 Layer는 서로 import하지 않고, 모양이 맞는지는 `src/main.ts`에서 TypeScript가 확인한다.
 
 ## Application Layer
 
@@ -96,7 +96,7 @@ Port는 Application Layer가 정한다.
 src/domain/
 ├── shared/   (none)                            기초: 상수, 타입, box 계산, message queue
 ├── world/    shared                            기초: 방 정의, map 해석, cell 조회
-├── input/    shared                            기초: 키 상태와 key binding
+├── input/    shared                            기초: 키 상태, key binding, 스틱이 민 방향의 키
 ├── player/   shared, world, input              규칙: 달리기, 점프, tile 충돌
 ├── combat/   shared, world, input              규칙: 공격 범위, 적 피해, 부서지는 벽
 ├── enemies/  shared, world                     규칙: 적 만들기와 종류별 행동
@@ -112,10 +112,10 @@ src/domain/
 ```text
 src/infrastructure/
 ├── canvas/    canvas 기술 기반(DrawingSurface, Picture, canvas 크기)과 게임 그리기
-├── html/      HTML overlay(loading, title, message, help, game over, ending)와 developer information(`isDevelopment`가 true일 때만 보인다)
+├── html/      HTML overlay(loading, title, message, help, game over, ending), 모바일 터치 조작(스틱과 버튼 두 개), developer information(`isDevelopment`가 true일 때만 보인다)
 ├── images/    image loading과 retry, AssetStore 구현
 ├── screen/    canvas와 HTML overlay를 묶은 GameScreen 구현
-└── browser/   animation frame, resize, key event로 만든 브라우저 Platform
+└── browser/   animation frame, resize, key event, 터치 조작으로 만든 브라우저 Platform
 ```
 
 ## 의존 방향

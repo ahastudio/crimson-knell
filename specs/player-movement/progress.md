@@ -10,6 +10,7 @@
 
 1. 달리기와 충돌 규칙과 수치를 정했다.
 2. 점프와 이중 점프 규칙과 수치를 정했다.
+3. 스틱과 버튼 두 개, 세로 화면 배치를 정했다.
 
 **생성/수정 파일**:
 
@@ -21,6 +22,7 @@
 
 1. 키 입력부터 충돌까지 Layer별로 계획했다.
 2. 점프 규칙 하나로 계획했다.
+3. UI, Application, Domain, Infrastructure로 나눠 계획했다.
 
 **생성/수정 파일**:
 
@@ -32,6 +34,7 @@
 
 1. Outside-in 순서로 키보드, 키 입력과 프레임 진행 기능, 달리기, 충돌, 키 이벤트를 만들었다.
 2. 점프와 이중 점프를 만들었다.
+3. Outside-in 순서로 터치 조작 연결, 키 누르고 떼기, 스틱 방향, 스틱과 버튼, 브라우저 Platform을 만들었다.
 
 **생성/수정 파일**:
 
@@ -42,6 +45,10 @@
 - `src/domain/player/collision.ts` (새로 생성)
 - `src/infrastructure/browser/browserPlatform.ts` (새로 생성)
 - `src/domain/player/jumping.ts` (새로 생성)
+- `src/domain/input/stick.ts` (새로 생성)
+- `src/infrastructure/html/touchControls.ts` (새로 생성)
+- `public/styles/touch.css` (새로 생성)
+- `index.html` (수정)
 
 ### Phase 4: Testing ✅
 
@@ -63,15 +70,25 @@
 - `src/domain/player/jumping.test.ts` (새로 생성)
 - `tests/e2e/controls.spec.ts` (새로 생성)
 - `tests/e2e/world.spec.ts` (새로 생성)
+- `src/domain/input/stick.test.ts` (새로 생성)
+- `src/ui/startGame.test.ts` (새로 생성)
+- `src/infrastructure/html/touchControls.test.ts` (새로 생성)
+- `tests/e2e/touchControls.spec.ts` (새로 생성)
 
 ## Test Results
 
-| Test      | Input                        | Expected                       | Actual                         | Status |
-| --------- | ---------------------------- | ------------------------------ | ------------------------------ | ------ |
-| 착지      | 바닥으로 떨어짐              | 바닥 위에 섬                   | 바닥 위에 섬                   | ✅     |
-| 점프 키   | X 키                         | 오른다                         | 오른다                         | ✅     |
-| 다른 키   | ↑ 키, Z 키, Space Bar        | 점프하지 않는다                | 점프하지 않는다                | ✅     |
-| 이중 점프 | 능력을 얻은 뒤 공중에서 X 키 | 한 번 더 뛰고 고리 효과가 남음 | 한 번 더 뛰고 고리 효과가 남음 | ✅     |
+| Test        | Input                        | Expected                       | Actual                         | Status |
+| ----------- | ---------------------------- | ------------------------------ | ------------------------------ | ------ |
+| 착지        | 바닥으로 떨어짐              | 바닥 위에 섬                   | 바닥 위에 섬                   | ✅     |
+| 점프 키     | X 키                         | 오른다                         | 오른다                         | ✅     |
+| 다른 키     | ↑ 키, Z 키, Space Bar        | 점프하지 않는다                | 점프하지 않는다                | ✅     |
+| 이중 점프   | 능력을 얻은 뒤 공중에서 X 키 | 한 번 더 뛰고 고리 효과가 남음 | 한 번 더 뛰고 고리 효과가 남음 | ✅     |
+| 스틱 오른쪽 | 스틱을 오른쪽으로 밂         | 오른쪽으로 걷고, 떼면 멈춤     | 오른쪽으로 걷고, 떼면 멈춤     | ✅     |
+| 스틱 왼쪽   | 스틱을 왼쪽으로 밂           | 왼쪽으로 걸음                  | 왼쪽으로 걸음                  | ✅     |
+| X 버튼      | X 버튼을 누름                | 뛰어오름                       | 뛰어오름                       | ✅     |
+| 보임        | 터치 화면                    | 스틱과 버튼 두 개가 보임       | 스틱과 버튼 두 개가 보임       | ✅     |
+| 세로 배치   | 세로 화면                    | X 버튼이 Z 버튼 바로 위        | X 버튼이 Z 버튼 바로 위        | ✅     |
+| 세로 크기   | 세로 화면                    | 버튼이 가로 화면보다 작음      | 버튼이 가로 화면보다 작음      | ✅     |
 
 ## Error Log
 

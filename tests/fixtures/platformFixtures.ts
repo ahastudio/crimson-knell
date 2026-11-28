@@ -9,13 +9,21 @@ interface Recorded {
   resizeHandlers: (() => void)[];
   startHandlers: (() => void)[];
   keyListeners: KeyListener[];
+  touchListeners: KeyListener[];
   shown: FrameReport[];
 }
 
 export type FakePlatform = Platform & { recorded: Recorded; view: View };
 
 function createRecorded(): Recorded {
-  return { frames: [], resizeHandlers: [], startHandlers: [], keyListeners: [], shown: [] };
+  return {
+    frames: [],
+    resizeHandlers: [],
+    startHandlers: [],
+    keyListeners: [],
+    touchListeners: [],
+    shown: [],
+  };
 }
 
 /**
@@ -36,6 +44,7 @@ export function createFakePlatform(): FakePlatform {
     requestFrames: (onFrame) => recorded.frames.push(onFrame),
     onResize: (handler) => recorded.resizeHandlers.push(handler),
     listenKeys: (listener) => recorded.keyListeners.push(listener),
+    listenTouchControls: (listener) => recorded.touchListeners.push(listener),
   };
   return platform;
 }
