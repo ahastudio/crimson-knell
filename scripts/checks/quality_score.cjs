@@ -21,6 +21,7 @@ function loadTypeScript() {
 const ts = loadTypeScript();
 
 const MAX_STATEMENTS = 5;
+const TEST_DSL_FUNCTIONS = new Set(['describe', 'it', 'test']);
 const MAX_PARAMS = 3;
 const MAX_FILE_LINES = 300;
 const MAX_CONDITION_COLUMNS = 80;
@@ -193,8 +194,26 @@ const penaltyResult = (total, violations, perViolation) => ({
   score: Math.max(0, 100 - perViolation * violations.length),
 });
 
+/**
+ * describe, it, test(test.describe, it.only 같은 꼴 포함)에 넘기는 콜백이면 참이다.
+ * Five Lines of Code는 프로시저가 커지는 것을 막는 규칙이라서, 테스트를 서술하는 DSL에는 적용하지 않는다.
+ */
+function isTestDslCallback(node) {
+  const call = node.parent;
+  if (!call || !ts.isCallExpression(call) || !call.arguments.includes(node)) {
+    return false;
+  }
+  let callee = call.expression;
+  while (ts.isPropertyAccessExpression(callee)) {
+    callee = callee.expression;
+  }
+  return ts.isIdentifier(callee) && TEST_DSL_FUNCTIONS.has(callee.text);
+}
+
 function measureStatements(records) {
-  const targets = functionsOf(records).filter(fn => ts.isBlock(fn.node.body));
+  const targets = functionsOf(records).filter(
+    fn => ts.isBlock(fn.node.body) && !isTestDslCallback(fn.node),
+  );
   const violations = targets
     .map(fn => ({ fn, count: countStatements(fn.node.body) }))
     .filter(item => item.count > MAX_STATEMENTS)

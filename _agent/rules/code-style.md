@@ -7,7 +7,7 @@
 - 변수와 함수는 `camelCase`, 타입은 `PascalCase`, 상수는 `UPPER_SNAKE_CASE`.
 - 모든 제어문은 중괄호를 쓰고 여는 중괄호 뒤에서 줄을 바꾼다(Biome `useBlockStatements`).
 - `else`와 `else if`는 쓰지 않는다. 가드 절, 함수 추출, 객체 조회로 바꾼다. 삼항 연산자는 쓴다(`scripts/checks/check_code_rules.cjs`).
-- 함수 본문은 문장 5개 이하다(Five Lines of Code, `check_code_rules.cjs`). 제어문의 머리도 한 문장으로 세고, 안쪽 함수의 문장은 세지 않는다. 테스트 함수도 같다.
+- 함수 본문은 문장 5개 이하다(Five Lines of Code, `check_code_rules.cjs`). 이 규칙은 프로시저가 커지는 것을 막으려는 것이지 DSL의 실용성을 해치려는 것이 아니다. `describe`, `it`, `test`는 DSL이라서 이 함수들에 넘기는 콜백에는 적용하지 않는다. 제어문의 머리도 한 문장으로 세고, 안쪽 함수의 문장은 세지 않는다.
 - 함수 인자는 3개 이하다(`check_code_rules.cjs`). 인자가 많거나 호출하는 곳에서 뜻이 드러나지 않으면 이름 있는 객체로 받고 객체로 돌려준다(RORO 패턴, `createBrowserPlatform({ window, random, isDevelopment })`). 좌표처럼 순서가 곧 뜻인 값은 그대로 받는다. 그리기 표면과 게임 상태 같은 문맥은 첫 인자로 둔다.
 - 매직 넘버는 이름 있는 상수로 둔다(Biome `noMagicNumbers`). 숫자 묶음은 숫자 배열이 아니라 이름 있는 속성의 객체로 둔다.
 - 같은 모양의 코드는 세 번째에 추출한다.

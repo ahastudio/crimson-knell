@@ -31,7 +31,7 @@ FBPW 문서 plan.md의 Implementation Steps도 이 순서로 쓴다. 「E2E」�
 - 커버리지는 문장, 분기, 함수, 줄 모두 100%다. `vite.config.ts`의 임계값을 낮추거나 파일을 측정에서 빼지 않는다. `scripts/checks/check_coverage_thresholds.cjs`가 막는다.
 - 숫자만 채우는 테스트를 쓰지 않는다. 테스트는 동작을 확인한다.
 - 테스트 이름은 동작을 한 문장으로 말한다. 게임이 하는 일을 쓰고, 하지 않는 일을 늘어놓지 않는다.
-- 테스트 함수도 문장 5개 이하다. 길면 도우미 함수로 나눈다.
+- `describe`, `it`, `test`는 테스트를 서술하는 DSL이다. Five Lines of Code는 프로시저가 커지는 것을 막는 규칙이라서 이 DSL의 콜백에는 적용하지 않는다. `describe` 하나에 담는 테스트의 수와 테스트 하나의 길이에는 제한이 없다.
 
 ## E2E 테스트
 

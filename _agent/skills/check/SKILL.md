@@ -10,7 +10,7 @@ description: 테스트 커버리지 100%와 정적 분석(타입, Biome, 코드 
 1. `guard`: TypeScript 7 금지, 커버리지 임계값이 문장·분기·함수·줄 모두 100인지 확인한다(`scripts/checks/check_typescript_version.cjs`, `scripts/checks/check_coverage_thresholds.cjs`).
 2. `typecheck`: `tsc --noEmit`
 3. `lint`: `biome check --error-on-warnings .`, `node scripts/checks/check_code_rules.cjs src tests`, `node scripts/checks/check_layers.cjs`, `node scripts/checks/check_text_figures.cjs`
-   - 코드 규칙: 이름에 줄임말 금지, 한 줄 JSDoc 금지, `else` 금지, 함수 본문 문장 5개 이하, 함수 인자 3개 이하. 테스트도 같다.
+   - 코드 규칙: 이름에 줄임말 금지, 한 줄 JSDoc 금지, `else` 금지, 함수 본문 문장 5개 이하(DSL인 `describe`, `it`, `test`에 넘기는 콜백은 제외), 함수 인자 3개 이하.
    - Layer 검사: `_agent/rules/architecture.md`의 의존 방향과 Domain Layer 모듈 방향.
    - text 그림 검사: 열이 어긋나는 text 그림(한글 뒤에 열을 맞추는 글자).
 4. `test:coverage`: Vitest 커버리지 100%

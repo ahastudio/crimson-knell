@@ -11,6 +11,7 @@ const path = require('node:path');
 const ts = require('typescript');
 
 const MAX_STATEMENTS = 5;
+const TEST_DSL_FUNCTIONS = new Set(['describe', 'it', 'test']);
 const MAX_PARAMETERS = 3;
 const SHORT_WORDS = new Set(['id', 'ui', 'to', 'in', 'of', 'is', 'on', 'up', 'as', 'at', 'by', 'or', 'if', 'no', 'x', 'y', 'z']);
 const DOMAIN_WORDS = new Set(['hp', 'fx']);
@@ -95,6 +96,22 @@ function countStatements(node) {
 }
 
 /**
+ * describe, it, test(test.describe, it.only 같은 꼴 포함)에 넘기는 콜백이면 참이다.
+ * Five Lines of Code는 프로시저가 커지는 것을 막는 규칙이라서, 테스트를 서술하는 DSL에는 적용하지 않는다.
+ */
+function isTestDslCallback(node) {
+  const call = node.parent;
+  if (!call || !ts.isCallExpression(call) || !call.arguments.includes(node)) {
+    return false;
+  }
+  let callee = call.expression;
+  while (ts.isPropertyAccessExpression(callee)) {
+    callee = callee.expression;
+  }
+  return ts.isIdentifier(callee) && TEST_DSL_FUNCTIONS.has(callee.text);
+}
+
+/**
  * 파일 하나를 검사해 걸린 줄을 돌려준다.
  */
 function checkFile(file) {
@@ -115,7 +132,7 @@ function checkFile(file) {
     if (ts.isIfStatement(node) && node.elseStatement) {
       report(node.elseStatement, 'else를 쓰지 않는다. 가드 절, 함수 추출, 객체 조회로 바꾼다');
     }
-    if (ts.isFunctionLike(node) && node.body && ts.isBlock(node.body)) {
+    if (ts.isFunctionLike(node) && node.body && ts.isBlock(node.body) && !isTestDslCallback(node)) {
       const statements = countStatements(node.body);
       if (statements > MAX_STATEMENTS) {
         report(node, `함수 본문의 문장이 ${statements}개다. ${MAX_STATEMENTS}개 이하로 나눈다`);
