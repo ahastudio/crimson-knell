@@ -18,7 +18,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check --error-on-warnings . && node scripts/checks/check_code_rules.cjs src tests && node scripts/checks/check_layers.cjs && node scripts/checks/check_text_figures.cjs",
+    "lint": "biome check --error-on-warnings . && node scripts/checks/check_code_rules.cjs src tests && node scripts/checks/check_layers.cjs && node scripts/checks/check_text_figures.cjs && node scripts/checks/check_og_image.cjs",
     "format": "biome format --write .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
