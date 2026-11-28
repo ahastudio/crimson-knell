@@ -1,0 +1,40 @@
+{
+  "name": "crimson-knell",
+  "private": true,
+  "license": "MIT",
+  "author": "Ashal aka JOKER",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahastudio/crimson-knell.git"
+  },
+  "homepage": "https://github.com/ahastudio/crimson-knell",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check --error-on-warnings . && node scripts/checks/check_code_rules.cjs src tests && node scripts/checks/check_layers.cjs && node scripts/checks/check_text_figures.cjs",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "guard": "node scripts/checks/check_typescript_version.cjs && node scripts/checks/check_coverage_thresholds.cjs",
+    "score": "node scripts/checks/quality_score.cjs src --min 95",
+    "check": "pnpm run guard && pnpm run typecheck && pnpm run lint && pnpm run test:coverage && pnpm run score"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

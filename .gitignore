@@ -1,0 +1,36 @@
+# 의존성
+node_modules/
+.pnpm-store/
+
+# 빌드와 검사 결과
+dist/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+e2e-output/
+
+# 로그
+*.log
+.dev-server.log
+
+# 환경 변수(예시 파일은 올린다)
+.env
+.env.*
+!.env.example
+
+# 도구 캐시
+.vite/
+.eslintcache
+.vercel/
+
+# 에이전트 개인 설정
+.claude/settings.local.json
+CLAUDE.local.md
+
+# 운영체제와 편집기
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
