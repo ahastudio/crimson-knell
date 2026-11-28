@@ -1,0 +1,56 @@
+import type { AssetStore, RandomSource } from '../../application/ports';
+import { createLoadingProgress, createPictureStore } from '../images/pictureStore';
+import { type BrowserScreen, createGameScreen } from '../screen/gameScreen';
+
+interface KeyListener {
+  press: (code: string) => boolean;
+  release: (code: string) => void;
+  releaseAll: () => void;
+}
+
+interface BrowserPlatform {
+  screen: BrowserScreen;
+  assets: AssetStore;
+  random: RandomSource;
+  requestFrames: (onFrame: (time: number) => void) => void;
+  onResize: (handler: () => void) => void;
+  listenKeys: (listener: KeyListener) => void;
+}
+
+function requestFrames(window: Window, onFrame: (time: number) => void): void {
+  window.requestAnimationFrame((time) => {
+    onFrame(time);
+    requestFrames(window, onFrame);
+  });
+}
+
+function listenKeys(window: Window, listener: KeyListener): void {
+  window.addEventListener('keydown', (event) => {
+    if (listener.press(event.code)) {
+      event.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', (event) => listener.release(event.code));
+  window.addEventListener('blur', () => listener.releaseAll());
+  window.document.addEventListener('visibilitychange', () => {
+    if (window.document.hidden) {
+      listener.releaseAll();
+    }
+  });
+}
+
+/**
+ * 브라우저 창으로 UI가 쓰는 Platform을 만든다. 게임을 시작하는 main.ts가 부른다.
+ */
+export function createBrowserPlatform(window: Window, random: RandomSource): BrowserPlatform {
+  const progress = createLoadingProgress();
+  const screen = createGameScreen({ window, progress, now: () => window.performance.now() });
+  return {
+    screen,
+    assets: createPictureStore(window.document, { renderer: screen.renderer, progress }),
+    random,
+    requestFrames: (onFrame) => requestFrames(window, onFrame),
+    onResize: (handler) => window.addEventListener('resize', handler),
+    listenKeys: (listener) => listenKeys(window, listener),
+  };
+}
