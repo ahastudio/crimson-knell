@@ -12,7 +12,7 @@
 
 - 의존성 취약점은 `pnpm audit`로 본다. 심각도가 높은 것은 고치고, 낮거나 수정판이 없는 것은 이름, 심각도, 사유를 보고에 적는다.
 - `vercel.json`의 보안 헤더(CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`)를 줄이지 않는다. 새 외부 주소가 필요하면 CSP에 그 주소만 더한다.
-- `index.html`과 코드에 인라인 script와 인라인 style을 두지 않는다. CSP가 `script-src 'self'`다.
+- `index.html`과 코드에 인라인 script와 인라인 style을 두지 않는다. CSP의 `script-src`는 `'self'`와 방문 통계 Clicky(`static.getclicky.com`)뿐이고, Clicky 전송은 `in.getclicky.com`만 `img-src`와 `connect-src`로 허용한다.
 - 새 링크는 `rel="noopener noreferrer"`로 새 창에서 연다.
 - 비밀값(키, 토큰, 비밀번호)과 개인 정보를 저장소, 로그, 화면에 넣지 않는다. `.env` 파일은 제외 목록에 있다.
 
