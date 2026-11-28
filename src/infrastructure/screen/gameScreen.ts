@@ -20,6 +20,7 @@ interface ScreenSetting {
   window: Window;
   progress: LoadingProgress;
   now: () => number;
+  isDevelopment: boolean;
 }
 
 interface ScreenParts {
@@ -41,10 +42,12 @@ export interface BrowserScreen extends GameScreen {
 }
 
 function showHtml(parts: ScreenParts, game: Game): void {
-  const developerText = describeDeveloperInformation(game, parts.stats, {
-    layout: parts.layout,
-    pixelRatio: parts.setting.window.devicePixelRatio,
-  });
+  const developerText = parts.setting.isDevelopment
+    ? describeDeveloperInformation(game, parts.stats, {
+        layout: parts.layout,
+        pixelRatio: parts.setting.window.devicePixelRatio,
+      })
+    : '';
   updateUserInterface(parts.ui, { game, progress: parts.setting.progress, developerText });
 }
 

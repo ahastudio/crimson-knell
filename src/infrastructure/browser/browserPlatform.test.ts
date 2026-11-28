@@ -19,7 +19,7 @@ function sendKey(type: string, code: string): KeyboardEvent {
 function listenWithDownCaptured(releaseAll: () => void = vi.fn()): string[] {
   fakeBrowser();
   const released: string[] = [];
-  createBrowserPlatform(window, Math.random).listenKeys({
+  createBrowserPlatform({ window, random: Math.random, isDevelopment: true }).listenKeys({
     press: (code) => code === 'ArrowDown',
     release: (code) => released.push(code),
     releaseAll,
@@ -36,7 +36,11 @@ describe('createBrowserPlatform', () => {
   it('애니메이션 프레임마다 알리고 다음 프레임을 다시 예약한다', () => {
     const browser = fakeBrowser();
     const times: number[] = [];
-    createBrowserPlatform(window, Math.random).requestFrames((time) => times.push(time));
+    createBrowserPlatform({
+      window,
+      random: Math.random,
+      isDevelopment: true,
+    }).requestFrames((time) => times.push(time));
     runScheduledFrames(browser, FRAME_TIMES);
     expect([times, browser.frames.length]).toEqual([FRAME_TIMES, FRAME_TIMES.length + 1]);
   });
@@ -53,7 +57,7 @@ describe('createBrowserPlatform', () => {
   it('창 크기가 바뀌면 알린다', () => {
     fakeBrowser();
     const handler = vi.fn();
-    createBrowserPlatform(window, Math.random).onResize(handler);
+    createBrowserPlatform({ window, random: Math.random, isDevelopment: true }).onResize(handler);
     window.dispatchEvent(new Event('resize'));
     expect(handler).toHaveBeenCalledOnce();
   });

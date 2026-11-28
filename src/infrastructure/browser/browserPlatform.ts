@@ -8,6 +8,12 @@ interface KeyListener {
   releaseAll: () => void;
 }
 
+interface BrowserSetting {
+  window: Window;
+  random: RandomSource;
+  isDevelopment: boolean;
+}
+
 interface BrowserPlatform {
   screen: BrowserScreen;
   assets: AssetStore;
@@ -41,10 +47,17 @@ function listenKeys(window: Window, listener: KeyListener): void {
 
 /**
  * 브라우저 창으로 UI가 쓰는 Platform을 만든다. 게임을 시작하는 main.ts가 부른다.
+ * isDevelopment가 true일 때만 FPS 같은 개발 정보를 화면에 보여 준다.
  */
-export function createBrowserPlatform(window: Window, random: RandomSource): BrowserPlatform {
+export function createBrowserPlatform(setting: BrowserSetting): BrowserPlatform {
+  const { window, random, isDevelopment } = setting;
   const progress = createLoadingProgress();
-  const screen = createGameScreen({ window, progress, now: () => window.performance.now() });
+  const screen = createGameScreen({
+    window,
+    progress,
+    now: () => window.performance.now(),
+    isDevelopment,
+  });
   return {
     screen,
     assets: createPictureStore(window.document, { renderer: screen.renderer, progress }),

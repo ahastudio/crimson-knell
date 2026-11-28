@@ -12,9 +12,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function screenOnPage(): ReturnType<typeof createGameScreen> {
+function screenOnPage(isDevelopment = true): ReturnType<typeof createGameScreen> {
   fakeBrowser();
-  return createGameScreen({ window, progress: { loaded: 1, total: 4 }, now: () => 0 });
+  return createGameScreen({
+    window,
+    progress: { loaded: 1, total: 4 },
+    now: () => 0,
+    isDevelopment,
+  });
 }
 
 describe('createGameScreen', () => {
@@ -27,6 +32,14 @@ describe('createGameScreen', () => {
       document.getElementById('loading-count')?.textContent,
       document.getElementById('developer-information')?.textContent?.includes('update 2x'),
     ]).toEqual(['1/4', true]);
+  });
+
+  it('Production 환경에서는 FPS 같은 developer information을 숨긴다', () => {
+    const screen = screenOnPage(false);
+    const game = createTestGame();
+    game.scene = 'loading';
+    screen.show(game, FRAME);
+    expect(document.getElementById('developer-information')?.textContent).toBe('');
   });
 
   it('창 크기에 캔버스를 맞추고 보이는 세상 크기를 돌려준다', () => {
@@ -57,5 +70,10 @@ describe('createGameScreen', () => {
 });
 
 function screenOnPageWithoutReset(): ReturnType<typeof createGameScreen> {
-  return createGameScreen({ window, progress: { loaded: 0, total: 0 }, now: () => 0 });
+  return createGameScreen({
+    window,
+    progress: { loaded: 0, total: 0 },
+    now: () => 0,
+    isDevelopment: true,
+  });
 }

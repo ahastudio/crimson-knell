@@ -36,7 +36,7 @@ FBPW 문서 plan.md의 Implementation Steps도 이 순서로 쓴다. 「E2E」�
 ## E2E 테스트
 
 - `pnpm run test:e2e`로 돌린다. 설정은 `playwright.config.ts`이고 개발 서버(38751)가 없으면 띄운다. 폴더는 `tests/e2e/`다. 단독 `e2e` 폴더를 만들지 않는다.
-- 개발 서버에서만 있는 `window.crimsonKnell`(`src/ui/developerHooks.ts`)로 실제 시간을 멈추고 시간과 입력을 직접 돌린다.
+- Development 환경에서만 있는 `window.crimsonKnell`(`src/ui/developerHooks.ts`)로 실제 시간을 멈추고 시간과 입력을 직접 돌린다.
 - 브라우저에서 돌리는 스크립트는 문자열로 넘어가므로 바깥 변수를 쓰지 않고 값은 인자로 넘긴다(`tests/e2e/gamePage.ts`의 `runInGame`).
 
 ## 완료 전 검사

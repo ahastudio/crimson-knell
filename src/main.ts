@@ -8,5 +8,6 @@ declare global {
   }
 }
 
-const app = startGame(createBrowserPlatform(window, Math.random));
-window.crimsonKnell = import.meta.env.DEV ? createDeveloperHooks(app) : undefined;
+const isDevelopment = import.meta.env.DEV;
+const app = startGame(createBrowserPlatform({ window, random: Math.random, isDevelopment }));
+window.crimsonKnell = isDevelopment ? createDeveloperHooks(app) : undefined;

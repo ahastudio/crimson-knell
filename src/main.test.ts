@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('main', () => {
-  it('개발 서버에서는 브라우저로 게임을 시작하고 개발 훅을 단다', async () => {
+  it('Development 환경에서는 브라우저로 게임을 시작하고 개발 훅을 단다', async () => {
     const browser = fakeBrowser();
     vi.stubEnv('DEV', true);
     await import('./main');
@@ -21,10 +21,14 @@ describe('main', () => {
     ]).toEqual(['loading', true]);
   });
 
-  it('배포판에서는 개발 훅을 달지 않는다', async () => {
-    fakeBrowser();
+  it('Production 환경에서는 개발 훅을 달지 않는다', async () => {
+    const browser = fakeBrowser();
     vi.stubEnv('DEV', false);
     await import('./main');
-    expect(window.crimsonKnell).toBeUndefined();
+    browser.frames[0]?.(0);
+    expect([
+      window.crimsonKnell,
+      document.getElementById('developer-information')?.textContent,
+    ]).toEqual([undefined, '']);
   });
 });

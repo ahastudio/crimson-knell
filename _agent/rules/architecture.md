@@ -112,7 +112,7 @@ src/domain/
 ```text
 src/infrastructure/
 ├── canvas/    canvas 기술 기반(DrawingSurface, Picture, canvas 크기)과 게임 그리기
-├── html/      HTML overlay(loading, title, message, help, game over, ending)와 developer information
+├── html/      HTML overlay(loading, title, message, help, game over, ending)와 developer information(`isDevelopment`가 true일 때만 보인다)
 ├── images/    image loading과 retry, AssetStore 구현
 ├── screen/    canvas와 HTML overlay를 묶은 GameScreen 구현
 └── browser/   animation frame, resize, key event로 만든 브라우저 Platform

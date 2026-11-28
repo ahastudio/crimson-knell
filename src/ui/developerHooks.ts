@@ -40,7 +40,7 @@ function step(app: App, seconds: number, hold: Hold): void {
 }
 
 /**
- * E2E 테스트가 시간과 입력을 직접 돌리는 Controller다. 개발 서버에서만 창에 단다.
+ * E2E 테스트가 시간과 입력을 직접 돌리는 Controller다. Development 환경에서만 창에 단다.
  */
 export function createDeveloperHooks(app: App): DeveloperHooks {
   return {
