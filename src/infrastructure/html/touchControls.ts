@@ -20,6 +20,11 @@ interface Tracker {
   handlers: PointerHandlers;
 }
 
+interface ButtonSpec {
+  id: string;
+  action: Action;
+}
+
 interface StickParts {
   base: HTMLElement;
   knob: HTMLElement;
@@ -29,9 +34,13 @@ const STICK_ID = 'touch-stick';
 const STICK_KNOB_ID = 'touch-stick-knob';
 const PRESSED_CLASS = 'is-pressed';
 const MIN_STICK_RADIUS_PIXELS = 1;
-const TOUCH_BUTTONS: readonly { id: string; action: Action }[] = [
+const TOUCH_BUTTONS: readonly ButtonSpec[] = [
   { id: 'touch-jump', action: 'jump' },
   { id: 'touch-attack', action: 'attack' },
+];
+const SCREEN_BUTTONS: readonly ButtonSpec[] = [
+  { id: 'restart-button', action: 'start' },
+  { id: 'ending-button', action: 'start' },
 ];
 
 function findTouchElement(document: Document, id: string): HTMLElement {
@@ -173,13 +182,19 @@ function listenButton(button: TouchButton, keys: TouchKeys): void {
   });
 }
 
+function listenButtons(document: Document, specs: readonly ButtonSpec[], keys: TouchKeys): void {
+  for (const { id, action } of specs) {
+    listenButton({ element: findTouchElement(document, id), action }, keys);
+  }
+}
+
 /**
- * 화면의 스틱과 버튼 두 개(점프, 공격)를 눌렀을 때 키를 누르고 떼게 한다.
+ * 화면의 스틱과 버튼을 눌렀을 때 키를 누르고 떼게 한다.
  * 스틱은 왼쪽, 오른쪽, 아래 키를 맡고 점프 버튼은 X 키, 공격 버튼은 Z 키와 같다.
+ * 게임 오버의 다시 시작 버튼과 엔딩의 타이틀로 버튼은 시작 키(Z, Enter)와 같다.
  */
 export function listenTouchControls(document: Document, keys: TouchKeys): void {
   listenStick(document, keys);
-  for (const { id, action } of TOUCH_BUTTONS) {
-    listenButton({ element: findTouchElement(document, id), action }, keys);
-  }
+  listenButtons(document, TOUCH_BUTTONS, keys);
+  listenButtons(document, SCREEN_BUTTONS, keys);
 }

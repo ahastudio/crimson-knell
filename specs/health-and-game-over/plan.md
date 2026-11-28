@@ -70,7 +70,7 @@ Game.scene  play → gameover → play
 
 ### Step 1: E2E 테스트
 
-**Red:** `tests/e2e/gameOver.spec.ts`의 「체력이 0이면 게임 오버가 되고, 잠깐 뒤 Z로 묘지 입구에서 다시 시작한다」. 가장 먼저 쓰고, 실패하는 것을 본다.
+**Red:** `tests/e2e/gameOver.spec.ts`의 「체력이 0이면 게임 오버가 되고, 잠깐 뒤 Z로 묘지 입구에서 다시 시작한다」, `tests/e2e/touchControls.spec.ts`의 「게임 오버에서는 스틱과 버튼 대신 다시 시작 버튼이 보이고, 누르면 다시 시작한다」. 가장 먼저 쓰고, 실패하는 것을 본다.
 
 **Green:** `pnpm run test:e2e` - 아래 Step에서 가장 바깥 Layer부터 안쪽 Layer를 stub으로 막아 만들고, 안쪽으로 들어가며 stub을 진짜 구현으로 교체한다. 바로 구현하지 못하는 아래 Layer에는 stub을 다시 붙인다. 마지막 Infrastructure Layer의 Adapter까지 만들면 통과한다.
 

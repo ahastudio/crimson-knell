@@ -1,5 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { openPlay } from './gamePage';
+import { expect, type Page, test } from '@playwright/test';
+import { NARROW_SCREEN_MAX_WIDTH } from '../../src/domain/shared/constants';
+import type { DeveloperHooks } from '../../src/ui/developerHooks';
+import { openPlay, runInGame } from './gamePage';
 
 const WINDOW_SIZES = [
   { width: 1152, height: 648 },
@@ -47,4 +49,31 @@ test.describe('화면', () => {
       });
     });
   }
+});
+
+const PHONE_PORTRAIT = { width: 390, height: 844 };
+const JUST_OVER_LIMIT = { width: NARROW_SCREEN_MAX_WIDTH + 1, height: 844 };
+const PHONE_PIXEL_RATIO = 3;
+
+function viewWidth(hooks: DeveloperHooks): number {
+  return hooks.app.game.view.width;
+}
+
+async function viewWidthAt(page: Page, size: { width: number; height: number }): Promise<number> {
+  await page.setViewportSize(size);
+  await page.waitForTimeout(RESIZE_SETTLE_MILLISECONDS);
+  return runInGame(page, viewWidth, null);
+}
+
+test.describe('좁은 화면', () => {
+  test.use({ deviceScaleFactor: PHONE_PIXEL_RATIO, viewport: PHONE_PORTRAIT });
+
+  test('가로 해상도가 기준 이하이면 배율을 한 단계 줄여 기준을 넘을 때보다 게임 화면이 넓다', async ({
+    page,
+  }) => {
+    await openPlay(page);
+    const narrow = await viewWidthAt(page, PHONE_PORTRAIT);
+    const over = await viewWidthAt(page, JUST_OVER_LIMIT);
+    expect(narrow > over).toBe(true);
+  });
 });

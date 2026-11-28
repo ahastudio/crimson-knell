@@ -86,7 +86,12 @@
   right: calc(max(20px, env(safe-area-inset-right)) + var(--button-size) * 1.15);
   bottom: max(24px, env(safe-area-inset-bottom));
 }
-@media (orientation: portrait) {
+/*
+ * 스틱(최대 168px)과 버튼 두 개(최대 226px), 가장자리 여백 20px 두 개가 가로로 차지하는 폭은 414px이다.
+ * 가로가 440px 이하이면 컨트롤이 가로를 거의 다 채워 게임 화면을 가리므로 버튼을 작게 하고 위아래로 쌓는다.
+ * 화면 방향은 보지 않고 가로 해상도만 본다.
+ */
+@media (max-width: 440px) {
   .touch-button {
     --button-size: clamp(60px, 17vw, 76px);
   }
@@ -96,4 +101,8 @@
   .touch-attack {
     right: max(20px, env(safe-area-inset-right));
   }
+}
+
+.touch-controls[hidden] {
+  display: none;
 }

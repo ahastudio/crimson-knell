@@ -76,13 +76,19 @@
     </section>
     <section id="game-over-screen" class="layer shade" hidden>
       <h2 class="screen-heading game-over-heading">쓰러졌습니다</h2>
-      <p id="game-over-prompt" class="screen-prompt">Z 또는 Enter: 묘지 입구에서 다시 시작</p>
+      <div id="game-over-prompt" class="screen-actions">
+        <p class="screen-prompt">Z 또는 Enter: 묘지 입구에서 다시 시작</p>
+        <button id="restart-button" class="screen-button" type="button">다시 시작</button>
+      </div>
     </section>
     <section id="ending-screen" class="layer shade" hidden>
       <h2 class="screen-heading">붉은 달이 졌습니다</h2>
-      <p class="screen-prompt">Z 또는 Enter: 타이틀로</p>
+      <div class="screen-actions">
+        <p class="screen-prompt">Z 또는 Enter: 타이틀로</p>
+        <button id="ending-button" class="screen-button" type="button">타이틀로</button>
+      </div>
     </section>
-    <div id="touch-controls" class="touch-controls" aria-hidden="true">
+    <div id="touch-controls" class="touch-controls" aria-hidden="true" hidden>
       <div id="touch-stick" class="touch-stick"><div id="touch-stick-knob" class="touch-stick-knob"></div></div>
       <button id="touch-attack" class="touch-button touch-attack" type="button" tabindex="-1">Z</button>
       <button id="touch-jump" class="touch-button touch-jump" type="button" tabindex="-1">X</button>

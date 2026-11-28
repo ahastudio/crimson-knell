@@ -30,6 +30,25 @@ beforeEach(() => {
   document.documentElement.innerHTML = PAGE.replace(/^<!doctype html>/i, '');
 });
 
+describe('터치 조작', () => {
+  it('플레이 중에만 스틱과 버튼을 보인다', () => {
+    const shown = (changes: Partial<Game>): boolean =>
+      isShown(render(gameWith(changes)), 'touch-controls');
+    const scenes = ['loading', 'title', 'gameover', 'play'] as const;
+    expect(scenes.map((scene) => shown({ scene, sceneSeconds: 1 }))).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
+  });
+
+  it('엔딩에서는 스틱과 버튼을 숨기고 타이틀로 버튼을 보인다', () => {
+    const ui = render(gameWith({ scene: 'play', isWon: true }));
+    expect([isShown(ui, 'touch-controls'), isShown(ui, 'ending-screen')]).toEqual([false, true]);
+  });
+});
+
 describe('HTML overlay', () => {
   it('로딩 중에는 로딩 화면과 받은 수, 진행 막대를 보인다', () => {
     const game = createTestGame();

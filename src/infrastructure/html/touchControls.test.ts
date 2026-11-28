@@ -10,7 +10,8 @@ const OTHER_FINGER = 2;
 const FAR_RATIO = 3;
 const INSIDE_RATIO = 0.75;
 const ALL_STICK_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowDown'];
-const ALL_KEYS = [...ALL_STICK_KEYS, 'KeyX', 'KeyZ'];
+const START_KEYS = ['KeyZ', 'Enter'];
+const ALL_KEYS = [...ALL_STICK_KEYS, 'KeyX', 'KeyZ', ...START_KEYS, ...START_KEYS];
 
 interface Calls {
   pressed: string[];
@@ -202,6 +203,20 @@ describe('버튼', () => {
     fire('pointerdown', { target: 'touch-jump', id: FINGER });
     fire('pointerdown', { target: 'touch-attack', id: OTHER_FINGER });
     expect(calls.pressed).toEqual(['KeyX', 'KeyZ']);
+  });
+});
+
+describe('화면의 시작 버튼', () => {
+  it('게임 오버의 다시 시작 버튼은 시작 키(Z, Enter)를 누른다', () => {
+    const calls = setUpControls();
+    fire('pointerdown', { target: 'restart-button' });
+    expect(calls.pressed).toEqual(START_KEYS);
+  });
+
+  it('엔딩의 타이틀로 버튼은 시작 키(Z, Enter)를 누른다', () => {
+    const calls = setUpControls();
+    fire('pointerdown', { target: 'ending-button' });
+    expect(calls.pressed).toEqual(START_KEYS);
   });
 });
 

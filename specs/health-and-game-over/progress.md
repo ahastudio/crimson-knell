@@ -62,6 +62,8 @@
 - `src/domain/game/scenes.test.ts` (새로 생성)
 - `src/infrastructure/html/userInterface.test.ts` (새로 생성)
 - `tests/e2e/gameOver.spec.ts` (새로 생성)
+- `src/infrastructure/html/touchControls.test.ts` (새로 생성)
+- `tests/e2e/touchControls.spec.ts` (새로 생성)
 
 ## Test Results
 

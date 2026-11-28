@@ -2,6 +2,9 @@ import type { EnemyKind } from './types';
 
 export const TILE_SIZE = 16;
 export const VIEW_HEIGHT_PIXELS = 216;
+// 가로 해상도(CSS 픽셀)가 이 값 이하이면 컨트롤이 가로를 거의 다 채울 만큼 좁은 화면이다. `public/styles/touch.css`의 기준과 같다.
+export const NARROW_SCREEN_MAX_WIDTH = 440;
+export const NARROW_ZOOM_DIVISOR = 2;
 const FIXED_STEPS_PER_SECOND = 120;
 export const FIXED_STEP_SECONDS = 1 / FIXED_STEPS_PER_SECOND;
 export const MAX_FRAME_SECONDS = 0.1;

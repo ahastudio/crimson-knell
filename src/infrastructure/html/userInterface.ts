@@ -13,6 +13,7 @@ const ELEMENT_IDS = [
   'game-over-screen',
   'game-over-prompt',
   'ending-screen',
+  'touch-controls',
   'developer-information',
 ] as const;
 
@@ -82,6 +83,10 @@ function updatePlayLayers(ui: UserInterface, game: Game): void {
   setText(ui, 'message', game.message.text);
 }
 
+function updateTouchControls(ui: UserInterface, game: Game): void {
+  showOnly(ui, { 'touch-controls': game.scene === 'play' && !game.isWon });
+}
+
 function updateSceneLayers(ui: UserInterface, game: Game): void {
   showOnly(ui, {
     'title-screen': game.scene === 'title',
@@ -94,5 +99,6 @@ export function updateUserInterface(ui: UserInterface, state: ScreenState): void
   updateLoading(ui, state);
   updateSceneLayers(ui, state.game);
   updatePlayLayers(ui, state.game);
+  updateTouchControls(ui, state.game);
   setText(ui, 'developer-information', state.developerText);
 }
