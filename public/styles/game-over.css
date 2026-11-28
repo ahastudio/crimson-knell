@@ -1,0 +1,12 @@
+.screen-heading {
+  font-size: clamp(28px, 6vh, 64px);
+  margin: 0;
+}
+.game-over-heading {
+  color: var(--accent);
+}
+.screen-prompt {
+  font-size: clamp(14px, 2.4vh, 24px);
+  color: var(--ink);
+  margin: 3vh 0 0;
+}

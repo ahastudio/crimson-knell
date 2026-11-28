@@ -1,0 +1,13 @@
+.message-layer {
+  justify-content: flex-end;
+  padding-bottom: 7vh;
+  box-sizing: border-box;
+}
+.message {
+  font-size: clamp(15px, 2.6vh, 26px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55em 1.2em;
+  max-width: 80vw;
+}

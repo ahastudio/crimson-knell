@@ -1,0 +1,78 @@
+.game-title {
+  font-family: var(--title-font);
+  font-weight: 400;
+  font-size: clamp(56px, 15vh, 180px);
+  line-height: 1;
+  margin: 0;
+  color: #f3d6e2;
+  text-shadow:
+    0 0.04em 0 #3a0a22,
+    0 0 0.35em rgba(220, 40, 90, 0.55);
+  letter-spacing: 0.02em;
+}
+.tagline {
+  font-size: clamp(14px, 2.4vh, 24px);
+  color: var(--ink-soft);
+  margin: 1.6vh 0 0;
+}
+#title-screen {
+  justify-content: flex-start;
+  padding-top: 18vh;
+  box-sizing: border-box;
+}
+.start-button {
+  pointer-events: auto;
+  margin-top: auto;
+  margin-bottom: 9vh;
+  font: 700 clamp(15px, 2.4vh, 24px) var(--ui-font);
+  color: var(--ink);
+  background: rgba(10, 6, 24, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.7em 1.6em;
+  cursor: pointer;
+  animation: breathe 1.8s ease-in-out infinite;
+}
+.start-button:hover,
+.start-button:focus-visible {
+  border-color: var(--ink);
+  outline: none;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+.community-links {
+  position: fixed;
+  top: 2vh;
+  right: 2vw;
+  display: flex;
+  gap: 0.6em;
+  pointer-events: auto;
+}
+.community-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 1em;
+  font: 700 clamp(13px, 1.9vh, 18px) var(--ui-font);
+  color: var(--ink);
+  text-decoration: none;
+  background: rgba(10, 6, 24, 0.6);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.community-links a:hover,
+.community-links a:focus-visible {
+  border-color: var(--ink);
+  outline: none;
+}
+.community-links svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+}

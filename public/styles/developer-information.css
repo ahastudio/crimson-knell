@@ -1,0 +1,20 @@
+.developer-information {
+  position: fixed;
+  left: 1vw;
+  bottom: 1vh;
+  margin: 0;
+  padding: 0.5em 0.8em;
+  font:
+    12px / 1.45 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  color: #b8f5c8;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+  white-space: pre;
+  pointer-events: none;
+}
+.developer-information:empty {
+  display: none;
+}

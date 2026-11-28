@@ -1,0 +1,44 @@
+:root {
+  --ink: #f2eef8;
+  --ink-soft: #c9b8dc;
+  --accent: #e8a0b4;
+  --panel: rgba(10, 6, 24, 0.78);
+  --line: rgba(217, 200, 255, 0.35);
+  --ui-font: "Noto Sans KR", system-ui, sans-serif;
+  --title-font: "Pirata One", "Noto Sans KR", serif;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #07041a;
+}
+body {
+  word-break: keep-all;
+  font-family: var(--ui-font);
+  color: var(--ink);
+}
+canvas {
+  image-rendering: pixelated;
+  display: block;
+  position: fixed;
+  inset: 0;
+}
+.layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.layer[hidden] {
+  display: none;
+}
+.shade {
+  background: var(--panel);
+}

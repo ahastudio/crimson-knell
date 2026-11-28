@@ -1,0 +1,19 @@
+.loading-text {
+  font-size: clamp(14px, 2.2vh, 22px);
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  margin: 0 0 1.2vh;
+}
+.loading-track {
+  width: min(46vw, 420px);
+  height: 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.loading-fill {
+  height: 100%;
+  width: 0;
+  background: var(--ink);
+  transition: width 0.15s linear;
+}

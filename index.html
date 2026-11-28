@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="붉은 달 아래 묘지와 교회를 지나 종탑의 종을 멈추는 2D 메트로배니아 게임" />
+    <meta name="theme-color" content="#07041a" />
+    <title>Crimson Knell</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Pirata+One&display=block" />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/loading.css" />
+    <link rel="stylesheet" href="/styles/title.css" />
+    <link rel="stylesheet" href="/styles/hud.css" />
+    <link rel="stylesheet" href="/styles/help.css" />
+    <link rel="stylesheet" href="/styles/game-over.css" />
+    <link rel="stylesheet" href="/styles/developer-information.css" />
+  </head>
+  <body>
+    <canvas id="screen"></canvas>
+    <section id="loading-screen" class="layer" aria-live="polite">
+      <p class="loading-text">불러오는 중 <span id="loading-count"></span></p>
+      <div class="loading-track"><div id="loading-fill" class="loading-fill"></div></div>
+    </section>
+    <section id="title-screen" class="layer" hidden>
+      <nav class="community-links" aria-label="커뮤니티">
+        <a href="https://discord.gg/Y6kNcJvCwU" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4.5a19 19 0 0 0-4.8-1.5l-.6 1.2a18 18 0 0 0-5.2 0L8.8 3A19 19 0 0 0 4 4.5C1 9 0 13.4.5 17.8a19 19 0 0 0 5.9 3l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a14 14 0 0 0 11.6 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a19 19 0 0 0 5.9-3C24 12.7 22.6 8.3 20 4.5ZM8 15.5c-1.1 0-2-1-2-2.3S6.9 11 8 11s2 1 2 2.2-.9 2.3-2 2.3Zm8 0c-1.1 0-2-1-2-2.3s.9-2.2 2-2.2 2 1 2 2.2-.9 2.3-2 2.3Z" /></svg>
+          디스코드
+        </a>
+        <a href="https://github.com/ahastudio/crimson-knell" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v3.2c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .8Z" /></svg>
+          GitHub
+        </a>
+      </nav>
+      <h1 class="game-title">Crimson Knell</h1>
+      <p class="tagline">붉은 달이 뜬 밤, 종소리에 죽은 이들이 일어난다</p>
+      <button id="start-button" class="start-button" type="button">시작 (Z 또는 Enter)</button>
+    </section>
+    <section id="message-layer" class="layer message-layer" aria-live="polite" hidden>
+      <p id="message" class="message"></p>
+    </section>
+    <section id="help-panel" class="layer" hidden>
+      <div class="help-panel">
+        <h2>도움말</h2>
+        <dl>
+          <dt>← →</dt>
+          <dd>이동</dd>
+          <dt>X</dt>
+          <dd>점프 (길게 누르면 더 높이)</dd>
+          <dt>공중에서 X</dt>
+          <dd>이단 점프 (석상에서 얻은 뒤)</dd>
+          <dt>Z</dt>
+          <dd>공격</dd>
+          <dt>↓ + Z</dt>
+          <dd>공중에서 아래 베기 (맞히면 위로 튀어 오름)</dd>
+          <dt>↓</dt>
+          <dd>한쪽 발판 위에서 누르고 있으면 내려감</dd>
+          <dt>Space</dt>
+          <dd>도움말 열기, 닫기</dd>
+        </dl>
+      </div>
+    </section>
+    <section id="game-over-screen" class="layer shade" hidden>
+      <h2 class="screen-heading game-over-heading">쓰러졌습니다</h2>
+      <p id="game-over-prompt" class="screen-prompt">Z 또는 Enter: 묘지 입구에서 다시 시작</p>
+    </section>
+    <section id="ending-screen" class="layer shade" hidden>
+      <h2 class="screen-heading">붉은 달이 졌습니다</h2>
+      <p class="screen-prompt">Z 또는 Enter: 타이틀로</p>
+    </section>
+    <pre id="developer-information" class="developer-information"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

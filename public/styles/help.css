@@ -1,0 +1,26 @@
+.help-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3vh 4vw;
+  font-size: clamp(14px, 2.3vh, 22px);
+}
+.help-panel h2 {
+  margin: 0 0 2vh;
+  font-size: 1.3em;
+}
+.help-panel dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1.1vh 1.6em;
+  margin: 0;
+  text-align: left;
+}
+.help-panel dt {
+  color: #d9c8ff;
+  font-weight: 700;
+  text-align: right;
+}
+.help-panel dd {
+  margin: 0;
+}
