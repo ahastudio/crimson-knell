@@ -1,0 +1,87 @@
+{
+  "hero/idle": {
+    "frameWidth": 100,
+    "frameHeight": 59,
+    "frameCount": 4
+  },
+  "hero/run": {
+    "frameWidth": 100,
+    "frameHeight": 59,
+    "frameCount": 6
+  },
+  "hero/jump": {
+    "frameWidth": 100,
+    "frameHeight": 59,
+    "frameCount": 4
+  },
+  "hero/attack": {
+    "frameWidth": 100,
+    "frameHeight": 59,
+    "frameCount": 5
+  },
+  "hero/hurt": {
+    "frameWidth": 100,
+    "frameHeight": 59,
+    "frameCount": 1
+  },
+  "enemies/skeleton-walk": {
+    "frameWidth": 44,
+    "frameHeight": 52,
+    "frameCount": 8
+  },
+  "enemies/skeleton-rise": {
+    "frameWidth": 44,
+    "frameHeight": 52,
+    "frameCount": 6
+  },
+  "enemies/ghost": {
+    "frameWidth": 37,
+    "frameHeight": 65,
+    "frameCount": 4
+  },
+  "enemies/hell-cat": {
+    "frameWidth": 96,
+    "frameHeight": 53,
+    "frameCount": 4
+  },
+  "effects/flame-burst": {
+    "frameWidth": 44,
+    "frameHeight": 52,
+    "frameCount": 5
+  },
+  "enemies/angel-fly": {
+    "frameWidth": 122,
+    "frameHeight": 117,
+    "frameCount": 8
+  },
+  "enemies/angel-attack": {
+    "frameWidth": 122,
+    "frameHeight": 117,
+    "frameCount": 3
+  },
+  "enemies/burning-ghoul": {
+    "frameWidth": 57,
+    "frameHeight": 60,
+    "frameCount": 8
+  },
+  "enemies/wizard-idle": {
+    "frameWidth": 81,
+    "frameHeight": 66,
+    "frameCount": 5
+  },
+  "enemies/wizard-cast": {
+    "frameWidth": 81,
+    "frameHeight": 66,
+    "frameCount": 10
+  },
+  "effects/fireball": {
+    "frameWidth": 26,
+    "frameHeight": 26,
+    "frameCount": 3
+  },
+  "effects/fire-explosion": {
+    "frameWidth": 81,
+    "frameHeight": 66,
+    "frameCount": 9
+  }
+}
