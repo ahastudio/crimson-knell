@@ -14,6 +14,7 @@ const ELEMENT_IDS = [
   'game-over-prompt',
   'ending-screen',
   'touch-controls',
+  'touch-dash',
   'developer-information',
 ] as const;
 
@@ -92,7 +93,12 @@ function updatePlayLayers(ui: UserInterface, game: Game): void {
 }
 
 function updateTouchControls(ui: UserInterface, game: Game): void {
-  showOnly(ui, { 'touch-controls': game.scene === 'play' && !game.isWon });
+  showOnly(ui, {
+    'touch-controls': game.scene === 'play' && !game.isWon,
+    'touch-dash': game.abilities.hasDash,
+  });
+}
+
 }
 
 function updateSceneLayers(ui: UserInterface, game: Game): void {

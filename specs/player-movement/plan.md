@@ -51,7 +51,7 @@ UI의 키보드 Controller가 Application의 `handleKeys`로 입력을 모으고
 ```text
 ← → / X 키 누름 → 입력에 담김 → 프레임마다 고정 간격 갱신 → 달리기, 점프, 충돌
 X 키 누름 → 점프 입력 버퍼 → 땅에 있으면 뜀 → X 키를 떼면 낮게 끊김
-공중에서 X 키를 한 번 더 누름 → 이중 점프 능력이 있으면 다시 뜀
+공중에서 X 키를 한 번 더 누름 → 이단 점프 능력이 있으면 다시 뜀
 터치 화면 → 스틱과 버튼 두 개 → 달리기, 점프
 ```
 
@@ -72,7 +72,7 @@ X 키 누름 → 점프 입력 버퍼 → 땅에 있으면 뜀 → X 키를 떼�
        ↓
 3. Domain updateInputBuffers: 점프 버퍼
        ↓
-4. Domain updateJumping: 코요테 타임 안이면 뜀, 공중이면 이중 점프 능력이 있을 때 한 번 더 뜀
+4. Domain updateJumping: 코요테 타임 안이면 뜀, 공중이면 이단 점프 능력이 있을 때 한 번 더 뜀
 ```
 
 ### Domain Model
@@ -88,7 +88,7 @@ Player
 ├── velocityY
 ├── coyoteSeconds, jumpBufferSeconds
 └── jumpCount
-Game.hasDoubleJump  이중 점프 능력을 얻었는가
+Game.hasDoubleJump  이단 점프 능력을 얻었는가
 ```
 
 ## Implementation Steps
@@ -105,7 +105,7 @@ Game.hasDoubleJump  이중 점프 능력을 얻었는가
 
 **Red:** `src/ui/keyboard.test.ts` - 「누른 키는 입력에 들어가고, 화면을 움직이는 키인지 알려 준다」. E2E 테스트에서 ← → 키를 누르면 주인공이 움직여야 한다. UI는 키 이벤트를 Application에 넘겨 입력에 모으게 해야 한다.
 
-**Green:** `src/ui/keyboard.ts` - `bindKeyboard`. 이 Step이 정하는 Port: `Platform`(UI Layer, `src/ui/platform.ts`). 안쪽 Layer: Application `pressGameKey`, `releaseGameKey`와 `Platform`의 키 듣기를 가짜로 막는다. 키를 눌러도 주인공은 움직이지 않는다. 교체하는 바깥 stub: 없다.
+**Green:** `src/ui/keyboard.ts` - `bindKeyboard`. 이 Step이 정하는 Port: `Platform`(Application Layer, `src/application/ports.ts`). 안쪽 Layer: Application `pressGameKey`, `releaseGameKey`와 `Platform`의 키 듣기를 가짜로 막는다. 키를 눌러도 주인공은 움직이지 않는다. 교체하는 바깥 stub: 없다.
 
 **Refactoring:** 필요 없음
 
@@ -155,13 +155,13 @@ Game.hasDoubleJump  이중 점프 능력을 얻었는가
 
 **Green:** `src/domain/player/jumping.ts` - `updateJumping`. 안쪽 Layer: 막아 둘 stub이 없다. 교체하는 바깥 stub: 가짜 `updateGame`의 점프 부분.
 
-**Refactoring:** 땅 점프와 이중 점프는 `chooseJump`가 고르는 함수로 나눈다.
+**Refactoring:** 땅 점프와 이단 점프는 `chooseJump`가 고르는 함수로 나눈다.
 
-### Step 9: Domain Layer - 이중 점프
+### Step 9: Domain Layer - 이단 점프
 
-**Red:** `src/domain/player/jumping.test.ts` - 「얻었으면 공중에서 한 번 더 뛰고 고리 효과를 남긴다」. 공중에서 X 키를 한 번 더 누르면 다시 뛰어야 한다. 이중 점프 능력을 얻은 뒤에만 Domain의 점프가 한 번 더 뛰게 해야 한다.
+**Red:** `src/domain/player/jumping.test.ts` - 「얻었으면 공중에서 한 번 더 뛰고 고리 효과를 남긴다」. 공중에서 X 키를 한 번 더 누르면 다시 뛰어야 한다. 이단 점프 능력을 얻은 뒤에만 Domain의 점프가 한 번 더 뛰게 해야 한다.
 
-**Green:** `src/domain/player/jumping.ts` - `updateJumping`. 안쪽 Layer: 막아 둘 stub이 없다. 교체하는 바깥 stub: 가짜 `updateGame`의 이중 점프 부분.
+**Green:** `src/domain/player/jumping.ts` - `updateJumping`. 안쪽 Layer: 막아 둘 stub이 없다. 교체하는 바깥 stub: 가짜 `updateGame`의 이단 점프 부분.
 
 **Refactoring:** 필요 없음
 
@@ -177,7 +177,7 @@ Game.hasDoubleJump  이중 점프 능력을 얻었는가
 
 **Red:** `src/infrastructure/browser/browserPlatform.test.ts` - 「게임이 쓰는 키는 브라우저 기본 동작을 막고, 뗀 키도 알린다」. UI가 넘기는 키 입력을 브라우저의 keydown과 keyup에서 받고, 게임이 쓰는 키의 기본 동작은 막아야 한다.
 
-**Green:** `src/infrastructure/browser/browserPlatform.ts` - `listenKeys`. 이 Step은 앞선 Step에서 정한 Port의 Adapter 구현이다. 구현하는 Port: `Platform`(UI Layer, `src/ui/platform.ts`). 안쪽 Layer: 막아 둘 stub이 없다. 교체하는 바깥 stub: UI가 쓰던 가짜 `Platform`의 키 듣기.
+**Green:** `src/infrastructure/browser/browserPlatform.ts` - `listenKeys`. 이 Step은 앞선 Step에서 정한 Port의 Adapter 구현이다. 구현하는 Port: `Platform`(Application Layer, `src/application/ports.ts`). 안쪽 Layer: 막아 둘 stub이 없다. 교체하는 바깥 stub: UI가 쓰던 가짜 `Platform`의 키 듣기.
 
 **Refactoring:** 필요 없음
 

@@ -13,7 +13,7 @@ function runWith(player: Player, codes: readonly string[]): Player {
   for (const code of codes) {
     pressKey(input, code);
   }
-  updateRunning(player, input, DELTA);
+  updateRunning({ player, input, deltaSeconds: DELTA });
   return player;
 }
 

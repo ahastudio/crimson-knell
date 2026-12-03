@@ -3,6 +3,7 @@ import { createTestGame } from '../../../tests/fixtures/gameFixtures';
 import { createInput, pressKey } from '../input/input';
 import { PLAYER } from '../shared/constants';
 import type { Attack, Game, Input } from '../shared/types';
+import { update } from '../shared/update';
 import { updateInputBuffers, updateJumping } from './jumping';
 
 const DELTA = 0.01;
@@ -18,15 +19,20 @@ function inputWith(codes: readonly string[]): Input {
 
 function jumpWith(game: Game, codes: readonly string[]): Game {
   const input = inputWith(codes);
-  updateInputBuffers(game.player, input, DELTA);
-  updateJumping(game, input, DELTA);
+  updateInputBuffers({ player: game.player, input, deltaSeconds: DELTA });
+  updateJumping({ game, input, deltaSeconds: DELTA });
   return game;
 }
 
 function gameWith(gameChanges: Partial<Game>, playerChanges: Partial<Game['player']>): Game {
   const game = createTestGame();
-  Object.assign(game, gameChanges);
-  Object.assign(game.player, playerChanges);
+  update(game, gameChanges);
+  update(game.player, playerChanges);
+  return game;
+}
+
+function withDoubleJump(game: Game): Game {
+  game.abilities.hasDoubleJump = true;
   return game;
 }
 
@@ -66,7 +72,7 @@ describe('점프', () => {
 
 describe('이단 점프', () => {
   it('얻었으면 공중에서 한 번 더 뛰고 고리 효과를 남긴다', () => {
-    const game = jumpWith(gameWith({ hasDoubleJump: true }, { jumpCount: 1 }), ['KeyX']);
+    const game = jumpWith(withDoubleJump(gameWith({}, { jumpCount: 1 })), ['KeyX']);
     expect([game.player.jumpCount, game.effects.map((effect) => effect.kind)]).toEqual([
       2,
       ['ring'],

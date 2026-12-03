@@ -3,7 +3,7 @@ import { readStickKeys, STICK_KEYS, type StickOffset } from '../../domain/input/
 import type { Action } from '../../domain/shared/types';
 
 /**
- * 터치로 누르고 떼는 키를 받는 쪽이다. UI Layer의 KeyListener가 이 모양을 채운다.
+ * 터치로 누르고 떼는 키를 받는 쪽이다. Application Layer의 KeyListener가 이 모양을 채운다.
  */
 interface TouchKeys {
   press: (code: string) => unknown;
@@ -37,6 +37,7 @@ const MIN_STICK_RADIUS_PIXELS = 1;
 const TOUCH_BUTTONS: readonly ButtonSpec[] = [
   { id: 'touch-jump', action: 'jump' },
   { id: 'touch-attack', action: 'attack' },
+  { id: 'touch-dash', action: 'dash' },
 ];
 const SCREEN_BUTTONS: readonly ButtonSpec[] = [
   { id: 'restart-button', action: 'start' },
@@ -123,33 +124,30 @@ function moveKnob(knob: HTMLElement, offset: StickOffset): void {
   knob.style.setProperty('--stick-y', String(clamped.y));
 }
 
-function applyKey(keys: TouchKeys, code: string, isDown: boolean): void {
-  if (isDown) {
-    keys.press(code);
-    return;
-  }
-  keys.release(code);
-}
-
-function applyKeys(
-  keys: TouchKeys,
-  codes: readonly string[],
-  isDown: (code: string) => boolean,
-): void {
+function applyKeys({
+  keys,
+  codes,
+  isDown,
+}: {
+  keys: TouchKeys;
+  codes: readonly string[];
+  isDown: (code: string) => boolean;
+}): void {
   for (const code of codes) {
-    applyKey(keys, code, isDown(code));
+    const action = isDown(code) ? 'press' : 'release';
+    keys[action](code);
   }
 }
 
 function updateStick(context: { parts: StickParts; keys: TouchKeys }, event: PointerEvent): void {
   const offset = readOffset(context.parts.base, event);
   const downKeys = readStickKeys(offset);
-  applyKeys(context.keys, STICK_KEYS, (code) => downKeys.includes(code));
+  applyKeys({ keys: context.keys, codes: STICK_KEYS, isDown: (code) => downKeys.includes(code) });
   moveKnob(context.parts.knob, offset);
 }
 
 function resetStick(context: { parts: StickParts; keys: TouchKeys }): void {
-  applyKeys(context.keys, STICK_KEYS, () => false);
+  applyKeys({ keys: context.keys, codes: STICK_KEYS, isDown: () => false });
   moveKnob(context.parts.knob, { x: 0, y: 0 });
 }
 
@@ -170,19 +168,35 @@ interface TouchButton {
   action: Action;
 }
 
-function setButton(button: TouchButton, keys: TouchKeys, isDown: boolean): void {
-  applyKeys(keys, KEY_BINDINGS[button.action], () => isDown);
+function setButton({
+  button,
+  keys,
+  isDown,
+}: {
+  button: TouchButton;
+  keys: TouchKeys;
+  isDown: boolean;
+}): void {
+  applyKeys({ keys, codes: KEY_BINDINGS[button.action], isDown: () => isDown });
   button.element.classList.toggle(PRESSED_CLASS, isDown);
 }
 
 function listenButton(button: TouchButton, keys: TouchKeys): void {
   trackPointer(button.element, {
-    update: () => setButton(button, keys, true),
-    end: () => setButton(button, keys, false),
+    update: () => setButton({ button, keys, isDown: true }),
+    end: () => setButton({ button, keys, isDown: false }),
   });
 }
 
-function listenButtons(document: Document, specs: readonly ButtonSpec[], keys: TouchKeys): void {
+function listenButtons({
+  document,
+  specs,
+  keys,
+}: {
+  document: Document;
+  specs: readonly ButtonSpec[];
+  keys: TouchKeys;
+}): void {
   for (const { id, action } of specs) {
     listenButton({ element: findTouchElement(document, id), action }, keys);
   }
@@ -195,6 +209,6 @@ function listenButtons(document: Document, specs: readonly ButtonSpec[], keys: T
  */
 export function listenTouchControls(document: Document, keys: TouchKeys): void {
   listenStick(document, keys);
-  listenButtons(document, TOUCH_BUTTONS, keys);
-  listenButtons(document, SCREEN_BUTTONS, keys);
+  listenButtons({ document, specs: TOUCH_BUTTONS, keys });
+  listenButtons({ document, specs: SCREEN_BUTTONS, keys });
 }

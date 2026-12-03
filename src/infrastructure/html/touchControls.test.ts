@@ -11,7 +11,7 @@ const FAR_RATIO = 3;
 const INSIDE_RATIO = 0.75;
 const ALL_STICK_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowDown'];
 const START_KEYS = ['KeyZ', 'Enter'];
-const ALL_KEYS = [...ALL_STICK_KEYS, 'KeyX', 'KeyZ', ...START_KEYS, ...START_KEYS];
+const ALL_KEYS = [...ALL_STICK_KEYS, 'KeyX', 'KeyZ', 'KeyC', ...START_KEYS, ...START_KEYS];
 
 interface Calls {
   pressed: string[];
@@ -196,6 +196,12 @@ describe('버튼', () => {
     const calls = setUpControls();
     fire('pointerdown', { target: 'touch-attack' });
     expect(calls.pressed).toEqual(['KeyZ']);
+  });
+
+  it('C 버튼은 누르는 동안 C 키를 누른다', () => {
+    const calls = setUpControls();
+    fire('pointerdown', { target: 'touch-dash' });
+    expect(calls.pressed).toEqual(['KeyC']);
   });
 
   it('버튼 두 개를 두 손가락으로 함께 누를 수 있다', () => {

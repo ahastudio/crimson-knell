@@ -33,26 +33,26 @@ describe('moveHorizontally', () => {
   it('벽이 없으면 그만큼 움직인다', () => {
     const player = playerAt(OPEN_CENTER_X * 2, FLOOR_TOP);
     const startX = player.x;
-    moveHorizontally(ROOM, player, STEP);
+    moveHorizontally({ room: ROOM, player, distance: STEP });
     expect(player.x).toBe(startX + STEP);
   });
 
   it('오른쪽 벽에 닿으면 벽 앞에 멈추고 속도를 없앤다', () => {
     const player = { ...playerAt(RIGHT_WALL_EDGE - STEP, FLOOR_TOP), velocityX: 1 };
-    moveHorizontally(ROOM, player, STEP);
+    moveHorizontally({ room: ROOM, player, distance: STEP });
     expect([player.x + player.width, player.velocityX]).toEqual([RIGHT_WALL_EDGE, 0]);
   });
 
   it('왼쪽 벽에 닿으면 벽 앞에 멈춘다', () => {
     const player = playerAt(LEFT_WALL_EDGE + createPlayer().width / 2 + STEP / 2, FLOOR_TOP);
-    moveHorizontally(ROOM, player, -STEP);
+    moveHorizontally({ room: ROOM, player, distance: -STEP });
     expect(player.x).toBe(LEFT_WALL_EDGE);
   });
 
   it('움직이지 않으면 벽을 검사하지 않는다', () => {
     const player = playerAt(OPEN_CENTER_X, FLOOR_TOP);
     const startX = player.x;
-    moveHorizontally(ROOM, player, 0);
+    moveHorizontally({ room: ROOM, player, distance: 0 });
     expect(player.x).toBe(startX);
   });
 });
@@ -60,7 +60,7 @@ describe('moveHorizontally', () => {
 describe('moveVertically 아래로', () => {
   it('땅에 떨어지면 땅 위에 서고 속도를 없앤다', () => {
     const player = { ...playerAt(OPEN_CENTER_X, FLOOR_TOP - 1), velocityY: 1 };
-    moveVertically(ROOM, player, { distance: STEP, isDropping: false });
+    moveVertically({ room: ROOM, player, step: { distance: STEP, isDropping: false } });
     expect([player.y + player.height, player.velocityY, player.isOnGround]).toEqual([
       FLOOR_TOP,
       0,
@@ -70,19 +70,19 @@ describe('moveVertically 아래로', () => {
 
   it('위에서 내려오면 한쪽 발판에 선다', () => {
     const player = playerAt(PLATFORM_CENTER_X, PLATFORM_TOP);
-    moveVertically(ROOM, player, { distance: STEP, isDropping: false });
+    moveVertically({ room: ROOM, player, step: { distance: STEP, isDropping: false } });
     expect([player.y + player.height, player.isOnGround]).toEqual([PLATFORM_TOP, true]);
   });
 
   it('아래 키를 누르고 있으면 한쪽 발판을 지나 내려간다', () => {
     const player = playerAt(PLATFORM_CENTER_X, PLATFORM_TOP);
-    moveVertically(ROOM, player, { distance: STEP, isDropping: true });
+    moveVertically({ room: ROOM, player, step: { distance: STEP, isDropping: true } });
     expect([player.y + player.height, player.isOnGround]).toEqual([PLATFORM_TOP + STEP, false]);
   });
 
   it('아래에서 오르면 한쪽 발판을 지나간다', () => {
     const player = playerAt(PLATFORM_CENTER_X, PLATFORM_TOP + STEP);
-    moveVertically(ROOM, player, { distance: STEP, isDropping: false });
+    moveVertically({ room: ROOM, player, step: { distance: STEP, isDropping: false } });
     expect(player.isOnGround).toBe(false);
   });
 });
@@ -93,14 +93,14 @@ describe('moveVertically 위로', () => {
       ...playerAt(OPEN_CENTER_X, CEILING_BOTTOM + heightWithMargin()),
       velocityY: -1,
     };
-    moveVertically(ROOM, player, { distance: -STEP, isDropping: false });
+    moveVertically({ room: ROOM, player, step: { distance: -STEP, isDropping: false } });
     expect([player.y, player.velocityY]).toEqual([CEILING_BOTTOM, 0]);
   });
 
   it('천장이 없으면 그만큼 오른다', () => {
     const player = playerAt(OPEN_CENTER_X, FLOOR_TOP);
     const startY = player.y;
-    moveVertically(ROOM, player, { distance: -STEP, isDropping: false });
+    moveVertically({ room: ROOM, player, step: { distance: -STEP, isDropping: false } });
     expect(player.y).toBe(startY - STEP);
   });
 });

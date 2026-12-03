@@ -1,12 +1,21 @@
 import { isHeld, isPressed } from '../input/input';
 import { PLAYER } from '../shared/constants';
 import type { Game, Input, Player } from '../shared/types';
+import { update } from '../shared/update';
 
 const MAX_JUMPS = 2;
 
 type JumpAction = (game: Game) => void;
 
-export function updateInputBuffers(player: Player, input: Input, deltaSeconds: number): void {
+export function updateInputBuffers({
+  player,
+  input,
+  deltaSeconds,
+}: {
+  player: Player;
+  input: Input;
+  deltaSeconds: number;
+}): void {
   player.jumpBufferSeconds = isPressed(input, 'jump')
     ? PLAYER.bufferSeconds
     : player.jumpBufferSeconds - deltaSeconds;
@@ -24,19 +33,23 @@ function refreshCoyoteTime(player: Player, deltaSeconds: number): void {
   }
 }
 
-function jump(game: Game): void {
+function startJump(game: Game): void {
   const player = game.player;
-  player.velocityY = -PLAYER.jumpSpeed;
-  player.coyoteSeconds = 0;
-  player.jumpBufferSeconds = 0;
-  player.jumpCount = 1;
+  update(player, {
+    velocityY: -PLAYER.jumpSpeed,
+    coyoteSeconds: 0,
+    jumpBufferSeconds: 0,
+    jumpCount: 1,
+  });
 }
 
-function doubleJump(game: Game): void {
+function startDoubleJump(game: Game): void {
   const player = game.player;
-  player.velocityY = -PLAYER.jumpSpeed * PLAYER.doubleJumpScale;
-  player.jumpBufferSeconds = 0;
-  player.jumpCount = MAX_JUMPS;
+  update(player, {
+    velocityY: -PLAYER.jumpSpeed * PLAYER.doubleJumpScale,
+    jumpBufferSeconds: 0,
+    jumpCount: MAX_JUMPS,
+  });
   game.effects.push({
     kind: 'ring',
     sheet: '',
@@ -47,6 +60,9 @@ function doubleJump(game: Game): void {
   });
 }
 
+const jump = startJump;
+const doubleJump = startDoubleJump;
+
 function chooseJump(game: Game): JumpAction | null {
   if (game.player.jumpBufferSeconds <= 0 || game.player.hurtSeconds > 0) {
     return null;
@@ -54,7 +70,7 @@ function chooseJump(game: Game): JumpAction | null {
   if (game.player.coyoteSeconds > 0) {
     return jump;
   }
-  return game.hasDoubleJump && game.player.jumpCount < MAX_JUMPS ? doubleJump : null;
+  return game.abilities.hasDoubleJump && game.player.jumpCount < MAX_JUMPS ? doubleJump : null;
 }
 
 function cutJump(player: Player): void {
@@ -64,7 +80,15 @@ function cutJump(player: Player): void {
   }
 }
 
-export function updateJumping(game: Game, input: Input, deltaSeconds: number): void {
+export function updateJumping({
+  game,
+  input,
+  deltaSeconds,
+}: {
+  game: Game;
+  input: Input;
+  deltaSeconds: number;
+}): void {
   refreshCoyoteTime(game.player, deltaSeconds);
   chooseJump(game)?.(game);
   if (!isHeld(input, 'jump')) {

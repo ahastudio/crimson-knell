@@ -6,6 +6,7 @@ export const KEY_BINDINGS: Readonly<Record<Action, readonly string[]>> = {
   down: ['ArrowDown'],
   jump: ['KeyX'],
   attack: ['KeyZ'],
+  dash: ['KeyC'],
   help: ['Space'],
   start: ['KeyZ', 'Enter'],
 };

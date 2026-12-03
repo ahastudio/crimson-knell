@@ -8,7 +8,7 @@ interface RunStep {
 }
 
 function runDirection(player: Player, input: Input): number {
-  if (player.hurtSeconds > 0) {
+  if (player.hurtSeconds > 0 || player.wallLockSeconds > 0) {
     return 0;
   }
   return Number(isHeld(input, 'right')) - Number(isHeld(input, 'left'));
@@ -41,12 +41,20 @@ function applyDirection(player: Player, step: RunStep): void {
     accelerate(player, step);
     return;
   }
-  if (player.hurtSeconds <= 0) {
+  if (player.hurtSeconds <= 0 && player.wallLockSeconds <= 0) {
     slowDown(player, step.deltaSeconds);
   }
 }
 
-export function updateRunning(player: Player, input: Input, deltaSeconds: number): void {
+export function updateRunning({
+  player,
+  input,
+  deltaSeconds,
+}: {
+  player: Player;
+  input: Input;
+  deltaSeconds: number;
+}): void {
   const step = { direction: runDirection(player, input), deltaSeconds };
   applyDirection(player, step);
   limitSpeed(player, step.direction);

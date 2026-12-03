@@ -6,7 +6,7 @@
 
 - 달리기는 ← → 키다.
 - 점프는 X 키다.
-- 이중 점프는 공중에서 한 번 더 뛴다.
+- 이단 점프는 공중에서 한 번 더 뛴다.
 - 스틱은 ← → ↓ 키, 버튼은 X 키(점프)와 Z 키(공격)와 같다.
 - 가로 해상도(CSS 픽셀)가 440 이하이면 버튼이 작아지고 위아래로 놓이며, 화면 방향은 보지 않는다. 440은 스틱, 버튼 두 개, 양쪽 끝 여백이 가로로 차지하는 약 414px에 여유를 더한 값이다.
 - 플레이 중인 터치 화면에서만 컨트롤이 보인다.
@@ -43,13 +43,13 @@
 ### 코드 참조
 
 - 달리기: `src/domain/player/running.ts:49`
-- 가로 충돌: `src/domain/player/collision.ts:34`
-- 세로 충돌: `src/domain/player/collision.ts:74`
-- 점프: `src/domain/player/jumping.ts:67`
+- 가로 충돌: `src/domain/player/collision.ts:46`
+- 세로 충돌: `src/domain/player/collision.ts:114`
+- 점프: `src/domain/player/jumping.ts:83`
 - 스틱 방향: `src/domain/input/stick.ts:28`
-- 터치 조작: `src/infrastructure/html/touchControls.ts:196`
+- 터치 조작: `src/infrastructure/html/touchControls.ts:210`
 - 입력에 연결: `src/ui/keyboard.ts:20`
-- 브라우저 Platform: `src/infrastructure/browser/browserPlatform.ts:54`
+- 브라우저 Platform: `src/infrastructure/browser/browserPlatform.ts:50`
 
 ## Technical Decisions
 
@@ -60,7 +60,7 @@
 | 1/120초 고정 간격으로 갱신한다                          | 프레임 속도와 상관없이 같은 입력이 같은 결과를 낸다.                                                                                                  |
 | 점프 입력을 버퍼에 담는다                               | 착지 직전에 누른 점프도 놓치지 않게 한다.                                                                                                             |
 | 코요테 타임을 둔다                                      | 발판 끝에서 떨어지자마자 누른 점프도 인정해 조작이 너그럽다.                                                                                          |
-| 이중 점프를 게임 상태(`hasDoubleJump`)에 둔다           | 어디서 얻든 같은 능력이고, 다시 시작해도 남는다.                                                                                                      |
+| 이단 점프를 게임 상태(`hasDoubleJump`)에 둔다           | 어디서 얻든 같은 능력이고, 다시 시작해도 남는다.                                                                                                      |
 | 스틱은 왼쪽, 오른쪽, 아래만 읽는다                      | 게임에 위 키는 없고 점프는 X 버튼이 맡는다.                                                                                                           |
 | pointer 이벤트로 받는다                                 | 마우스, 터치, 펜을 한 코드로 다루고 `pointerId`로 손가락을 갈라 두 손가락을 함께 쓸 수 있다.                                                          |
 | 손가락이 컨트롤 밖으로 나가도 뗄 때까지 따라간다        | `pointermove`와 `pointerup`을 document에서 받아 스틱 밖으로 끌어도 끊기지 않는다.                                                                     |
@@ -112,11 +112,11 @@
 
 ### 점프 수치를 바꾸면 도달 범위가 달라진다 (2026-11-28)
 
-이중 점프의 속도 배율을 바꾸면 닿던 곳에 못 닿을 수 있으므로 E2E 테스트로 지킨다.
+이단 점프의 속도 배율을 바꾸면 닿던 곳에 못 닿을 수 있으므로 E2E 테스트로 지킨다.
 
 ### 플레이 중이 아니면 컨트롤을 숨긴다 (2026-11-28)
 
-타이틀과 끝 화면에서는 컨트롤이 글자와 버튼을 가리지 않도록 장면에 맞춰 숨긴다.
+타이틀과 끝 화면에서는 컨트롤이 텍스트와 버튼을 가리지 않도록 장면에 맞춰 숨긴다.
 
 ### 터치는 `pointerId`로 손가락을 가른다 (2026-11-28)
 
