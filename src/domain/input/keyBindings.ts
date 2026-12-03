@@ -9,6 +9,7 @@ export const KEY_BINDINGS: Readonly<Record<Action, readonly string[]>> = {
   dash: ['KeyC'],
   help: ['Space'],
   start: ['KeyZ', 'Enter'],
+  cheat: ['Tab'],
 };
 
 export const SCROLLING_KEYS: readonly string[] = [
@@ -17,4 +18,5 @@ export const SCROLLING_KEYS: readonly string[] = [
   'ArrowLeft',
   'ArrowRight',
   'Space',
+  'Tab',
 ];
