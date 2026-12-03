@@ -19,11 +19,11 @@ describe('advanceGame', () => {
     const game = createTestGame();
     const input = inputWithSpace();
     const shown: FrameReport[] = [];
-    advanceGame(
+    advanceGame({
       game,
-      { input, steps: STEPS, time: TIME },
-      { show: (_game, frame) => shown.push(frame) },
-    );
+      frame: { input, steps: STEPS, time: TIME },
+      screen: { show: (_game, frame) => shown.push(frame) },
+    });
     expect([game.timeSeconds, game.isHelpOpen, input.pressed.size, shown]).toEqual([
       FIXED_STEP_SECONDS * STEPS,
       true,

@@ -1,6 +1,6 @@
 import { pressGameKey, releaseAllGameKeys, releaseGameKey } from '../application/handleKeys';
+import type { KeyListener, Platform } from '../application/ports';
 import type { Input } from '../domain/shared/types';
-import type { KeyListener, Platform } from './platform';
 
 function createKeyListener(controls: Input): KeyListener {
   return {

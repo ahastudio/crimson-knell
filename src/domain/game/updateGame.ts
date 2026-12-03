@@ -1,36 +1,38 @@
 import { EFFECTS } from '../shared/constants';
 import { tickMessage } from '../shared/messages';
 import type { Game, Input, Scene } from '../shared/types';
-import { ROOM_DEFINITIONS } from '../world/roomDefinitions';
-import { parseRooms } from '../world/rooms';
-import { createGame } from './createGame';
+import { update } from '../shared/update';
+import { createNewGame } from './createNewGame';
 import { isReadyToLeaveEnding, showTitle, updateGameOver, updateTitle } from './scenes';
 import { updatePlay } from './updatePlay';
 
-type SceneUpdate = (game: Game, input: Input, deltaSeconds: number) => void;
+interface SceneFrame {
+  game: Game;
+  input: Input;
+  deltaSeconds: number;
+}
+
+type SceneUpdate = (frame: SceneFrame) => void;
 
 const SCENE_UPDATES: Readonly<Record<Scene, SceneUpdate>> = {
   loading: () => undefined,
-  title: updateTitle,
+  title: ({ game, input }) => updateTitle(game, input),
   play: updatePlayOrEnding,
-  gameover: updateGameOver,
+  gameover: ({ game, input }) => updateGameOver(game, input),
 };
 
-function updatePlayOrEnding(game: Game, input: Input, deltaSeconds: number): void {
+function updatePlayOrEnding({ game, input, deltaSeconds }: SceneFrame): void {
   if (isReadyToLeaveEnding(game, input)) {
     returnToTitle(game);
     return;
   }
   if (!game.isWon) {
-    updatePlay(game, input, deltaSeconds);
+    updatePlay({ game, input, deltaSeconds });
   }
 }
 
 export function returnToTitle(game: Game): void {
-  Object.assign(
-    game,
-    createGame({ rooms: parseRooms(ROOM_DEFINITIONS), view: game.view, random: game.random }),
-  );
+  update(game, createNewGame({ view: game.view, random: game.random }));
   showTitle(game);
 }
 
@@ -38,11 +40,21 @@ function tickClocks(game: Game, deltaSeconds: number): void {
   game.timeSeconds += deltaSeconds;
   game.sceneSeconds += deltaSeconds;
   tickMessage(game.message, deltaSeconds);
-  game.shakeSeconds = Math.max(0, game.shakeSeconds - deltaSeconds);
-  game.fadeLevel = Math.max(0, game.fadeLevel - deltaSeconds * EFFECTS.fadeOutPerSecond);
+  update(game.screenEffects, {
+    shakeSeconds: Math.max(0, game.screenEffects.shakeSeconds - deltaSeconds),
+    fadeLevel: Math.max(0, game.screenEffects.fadeLevel - deltaSeconds * EFFECTS.fadeOutPerSecond),
+  });
 }
 
-export function updateGame(game: Game, input: Input, deltaSeconds: number): void {
+export function updateGame({
+  game,
+  input,
+  deltaSeconds,
+}: {
+  game: Game;
+  input: Input;
+  deltaSeconds: number;
+}): void {
   tickClocks(game, deltaSeconds);
-  SCENE_UPDATES[game.scene](game, input, deltaSeconds);
+  SCENE_UPDATES[game.scene]({ game, input, deltaSeconds });
 }

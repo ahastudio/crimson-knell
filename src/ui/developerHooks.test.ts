@@ -18,7 +18,7 @@ describe('개발 훅으로 시간 돌리기', () => {
   it('키를 누른 채로 두고 시간을 돌릴 수 있다', async () => {
     const hooks = await readyHooks();
     hooks.startPlay();
-    hooks.step(FIXED_STEP_SECONDS * STEPS, ['ArrowRight'], true);
+    hooks.step({ seconds: FIXED_STEP_SECONDS * STEPS, codes: ['ArrowRight'], isKeptHeld: true });
     expect([hooks.app.controls.held.has('ArrowRight'), hooks.app.game.scene]).toEqual([
       true,
       'play',
@@ -27,14 +27,14 @@ describe('개발 훅으로 시간 돌리기', () => {
 
   it('누른 채로 둔 키를 뗄 수 있다', async () => {
     const hooks = await readyHooks();
-    hooks.step(FIXED_STEP_SECONDS, ['ArrowRight'], true);
+    hooks.step({ seconds: FIXED_STEP_SECONDS, codes: ['ArrowRight'], isKeptHeld: true });
     hooks.release('ArrowRight');
     expect(hooks.app.controls.held.size).toBe(0);
   });
 
   it('누른 키는 기본으로 한 번 돌린 뒤 뗀다', async () => {
     const hooks = await readyHooks();
-    hooks.step(FIXED_STEP_SECONDS, ['KeyZ']);
+    hooks.step({ seconds: FIXED_STEP_SECONDS, codes: ['KeyZ'] });
     expect([hooks.app.game.scene, hooks.app.controls.held.size]).toEqual(['play', 0]);
   });
 });

@@ -42,7 +42,7 @@ function bossHpAfterLeaving(
     const player = hooks.app.game.player;
     Object.assign(angel(), { state: 'swoop', stateSeconds: 0, velocityX: 0, velocityY: 0 });
     Object.assign(angel(), { x: player.x + rule.gapPixels, y: player.y });
-    hooks.step(rule.swingSeconds, ['KeyZ']);
+    hooks.step({ seconds: rule.swingSeconds, codes: ['KeyZ'] });
   }
   function prepare(): void {
     hooks.enterRoom('D');
@@ -79,18 +79,18 @@ function fightAngel(
     player.x = bossCenter - player.facing * gap - fight.bodyOffsetPixels;
   }
   function waitFor(seconds: number): number {
-    hooks.step(seconds);
+    hooks.step({ seconds });
     return seconds;
   }
   function groundSwing(): number {
     standFacing(fight.groundGapPixels);
-    hooks.step(fight.swingSeconds, ['KeyZ']);
+    hooks.step({ seconds: fight.swingSeconds, codes: ['KeyZ'] });
     return fight.swingSeconds;
   }
   function jumpAndSwing(): number {
     standFacing(fight.jumpGapPixels);
-    hooks.step(fight.jumpHoldSeconds, ['KeyX'], true);
-    hooks.step(fight.airSwingSeconds, ['KeyZ']);
+    hooks.step({ seconds: fight.jumpHoldSeconds, codes: ['KeyX'], isKeptHeld: true });
+    hooks.step({ seconds: fight.airSwingSeconds, codes: ['KeyZ'] });
     hooks.release('KeyX');
     return fight.jumpHoldSeconds + fight.airSwingSeconds + waitFor(fight.landSeconds);
   }
@@ -108,20 +108,27 @@ function fightAngel(
     }
   }
   fightUntilDown();
-  hooks.step(fight.endingSeconds);
+  hooks.step({ seconds: fight.endingSeconds });
   return { isDead: angel.isDead, isWon: hooks.app.game.isWon };
 }
 
 test.describe('종탑의 천사', () => {
   test('보스 방을 나갔다 와도 깎은 보스 체력이 그대로다', async ({ page }) => {
     await openPlay(page);
-    const result = await runInGame(page, bossHpAfterLeaving, KEPT_HP);
+    const result = await runInGame({ page, script: bossHpAfterLeaving, argument: KEPT_HP });
     expect([result.before < ENEMY_TYPES.angel.hp, result.after]).toEqual([true, result.before]);
   });
 
   test('천사를 공격으로 쓰러뜨리면 끝 화면이 나온다', async ({ page }) => {
     await openPlay(page);
-    await runInGame(page, (hooks: DeveloperHooks) => hooks.enterRoom('D'), null);
-    expect(await runInGame(page, fightAngel, FIGHT)).toEqual({ isDead: true, isWon: true });
+    await runInGame({
+      page,
+      script: (hooks: DeveloperHooks) => hooks.enterRoom('D'),
+      argument: null,
+    });
+    expect(await runInGame({ page, script: fightAngel, argument: FIGHT })).toEqual({
+      isDead: true,
+      isWon: true,
+    });
   });
 });

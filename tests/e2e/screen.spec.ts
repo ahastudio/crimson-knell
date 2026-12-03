@@ -62,7 +62,7 @@ function viewWidth(hooks: DeveloperHooks): number {
 async function viewWidthAt(page: Page, size: { width: number; height: number }): Promise<number> {
   await page.setViewportSize(size);
   await page.waitForTimeout(RESIZE_SETTLE_MILLISECONDS);
-  return runInGame(page, viewWidth, null);
+  return runInGame({ page, script: viewWidth, argument: null });
 }
 
 test.describe('좁은 화면', () => {

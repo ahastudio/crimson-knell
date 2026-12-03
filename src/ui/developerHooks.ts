@@ -7,13 +7,19 @@ import type { App } from './startGame';
 
 export interface DeveloperHooks {
   app: App;
-  step: (seconds: number, codes?: readonly string[], isKeptHeld?: boolean) => void;
+  step: (move: StepInput) => void;
   release: (...codes: string[]) => void;
   draw: () => void;
   startPlay: () => void;
   enterRoom: (roomId: string) => void;
   placeAt: (centerX: number, feetY: number) => void;
   pause: (isPaused: boolean) => void;
+}
+
+interface StepInput {
+  seconds: number;
+  codes?: readonly string[];
+  isKeptHeld?: boolean;
 }
 
 interface Hold {
@@ -28,10 +34,14 @@ function releaseAll(app: App, codes: readonly string[]): void {
 }
 
 function advance(app: App, steps: number): void {
-  advanceGame(app.game, { input: app.controls, steps, time: 0 }, app.platform.screen);
+  advanceGame({
+    game: app.game,
+    frame: { input: app.controls, steps, time: 0 },
+    screen: app.platform.screen,
+  });
 }
 
-function step(app: App, seconds: number, hold: Hold): void {
+function step({ app, seconds, hold }: { app: App; seconds: number; hold: Hold }): void {
   for (const code of hold.codes) {
     pressGameKey(app.controls, code);
   }
@@ -45,7 +55,8 @@ function step(app: App, seconds: number, hold: Hold): void {
 export function createDeveloperHooks(app: App): DeveloperHooks {
   return {
     app,
-    step: (seconds, codes = [], isKeptHeld = false) => step(app, seconds, { codes, isKeptHeld }),
+    step: ({ seconds, codes = [], isKeptHeld = false }) =>
+      step({ app, seconds, hold: { codes, isKeptHeld } }),
     release: (...codes) => releaseAll(app, codes),
     draw: () => advance(app, 0),
     startPlay: () => startPlay(app.game),

@@ -12,7 +12,7 @@ const RECOIL = {
   watchSteps: 60,
   invincibleSeconds: 5,
   enemyFeet: { x: 128, y: 192 },
-  wallFeet: { x: 596, y: 192 },
+  wallFeet: { x: 596, y: 304 },
 };
 const SKELETON_HP = 3;
 const WALL_HP = 3;
@@ -34,7 +34,7 @@ function touchSkeleton(
     x: skeleton.x + skeleton.width / 2 - player.width / 2,
     y: skeleton.y + skeleton.height - player.height,
   });
-  hooks.step(touch.seconds);
+  hooks.step({ seconds: touch.seconds });
   return { enemyHp: skeleton.hp, isHurt: player.hp < touch.fullHp };
 }
 
@@ -54,7 +54,7 @@ function swingsToDefeatSkeleton(hooks: DeveloperHooks, swings: typeof SWINGS): n
       facing: 1,
       invincibleSeconds: swings.invincibleSeconds,
     });
-    hooks.step(swings.swingSeconds, ['KeyZ']);
+    hooks.step({ seconds: swings.swingSeconds, codes: ['KeyZ'] });
     return skeleton.isDead;
   }
   const counts = Array.from({ length: swings.maxSwings }, (_value, index) => index + 1);
@@ -74,10 +74,10 @@ function recoilWhenHittingEnemy(
   }
   function pushedBackPixels(): number {
     const start = hooks.app.game.player.x;
-    hooks.step(recoil.stepSeconds, ['KeyZ']);
+    hooks.step({ seconds: recoil.stepSeconds, codes: ['KeyZ'] });
     const steps = Array.from({ length: recoil.watchSteps }, () => recoil.stepSeconds);
     return steps.reduce((farthest, seconds) => {
-      hooks.step(seconds);
+      hooks.step({ seconds });
       return Math.max(farthest, start - hooks.app.game.player.x);
     }, 0);
   }
@@ -104,10 +104,10 @@ function recoilWhenHittingWall(
   hooks.placeAt(recoil.wallFeet.x, recoil.wallFeet.y);
   function pushedBackPixels(): number {
     const start = Object.assign(player, { facing: 1 }).x;
-    hooks.step(recoil.stepSeconds, ['KeyZ']);
+    hooks.step({ seconds: recoil.stepSeconds, codes: ['KeyZ'] });
     const steps = Array.from({ length: recoil.watchSteps }, () => recoil.stepSeconds);
     return steps.reduce((farthest, seconds) => {
-      hooks.step(seconds);
+      hooks.step({ seconds });
       return Math.max(farthest, start - player.x);
     }, 0);
   }
@@ -117,24 +117,26 @@ function recoilWhenHittingWall(
 test.describe('전투', () => {
   test('해골의 몸에 닿으면 주인공이 다치고 해골은 다치지 않는다', async ({ page }) => {
     await openPlay(page);
-    const result = await runInGame(page, touchSkeleton, TOUCH);
+    const result = await runInGame({ page, script: touchSkeleton, argument: TOUCH });
     expect(result).toEqual({ enemyHp: SKELETON_HP, isHurt: true });
   });
 
   test('Z로 세 번 베면 해골이 쓰러진다', async ({ page }) => {
     await openPlay(page);
-    expect(await runInGame(page, swingsToDefeatSkeleton, SWINGS)).toBe(SKELETON_HP);
+    expect(await runInGame({ page, script: swingsToDefeatSkeleton, argument: SWINGS })).toBe(
+      SKELETON_HP,
+    );
   });
 
   test('적을 맞히는 동안 주인공은 제자리에 있다', async ({ page }) => {
     await openPlay(page);
-    const result = await runInGame(page, recoilWhenHittingEnemy, RECOIL);
+    const result = await runInGame({ page, script: recoilWhenHittingEnemy, argument: RECOIL });
     expect([result.enemyHp < SKELETON_HP, result.pushedPixels]).toEqual([true, 0]);
   });
 
   test('부서지는 벽을 치는 동안 주인공은 제자리에 있다', async ({ page }) => {
     await openPlay(page);
-    const result = await runInGame(page, recoilWhenHittingWall, RECOIL);
+    const result = await runInGame({ page, script: recoilWhenHittingWall, argument: RECOIL });
     expect([result.wallHp < WALL_HP, result.pushedPixels]).toEqual([true, 0]);
   });
 });

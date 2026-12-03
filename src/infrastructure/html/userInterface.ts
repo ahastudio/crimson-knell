@@ -55,7 +55,7 @@ function showOnly(ui: UserInterface, visibility: Visibility): void {
   }
 }
 
-function setText(ui: UserInterface, id: ElementId, text: string): void {
+function setText({ ui, id, text }: { ui: UserInterface; id: ElementId; text: string }): void {
   if (ui[id].textContent !== text) {
     ui[id].textContent = text;
   }
@@ -64,13 +64,21 @@ function setText(ui: UserInterface, id: ElementId, text: string): void {
 function updateLoading(ui: UserInterface, state: ScreenState): void {
   const { loaded, total } = state.progress;
   showOnly(ui, { 'loading-screen': state.game.scene === 'loading' });
-  setText(ui, 'loading-count', `${String(loaded)}/${String(total)}`);
+  setText({ ui, id: 'loading-count', text: `${String(loaded)}/${String(total)}` });
   ui['loading-fill'].style.width = `${String(total > 0 ? (PERCENT * loaded) / total : 0)}%`;
 }
 
 function isMessageShown(game: Game): boolean {
   const isCovered = game.isHelpOpen || game.isWon;
   return game.message.remainingSeconds > 0 && !isCovered;
+}
+
+}
+
+}
+
+}
+
 }
 
 function updatePlayLayers(ui: UserInterface, game: Game): void {
@@ -80,7 +88,7 @@ function updatePlayLayers(ui: UserInterface, game: Game): void {
     'help-panel': isPlaying && game.isHelpOpen,
     'ending-screen': isPlaying && game.isWon,
   });
-  setText(ui, 'message', game.message.text);
+  setText({ ui, id: 'message', text: game.message.text });
 }
 
 function updateTouchControls(ui: UserInterface, game: Game): void {
@@ -100,5 +108,5 @@ export function updateUserInterface(ui: UserInterface, state: ScreenState): void
   updateSceneLayers(ui, state.game);
   updatePlayLayers(ui, state.game);
   updateTouchControls(ui, state.game);
-  setText(ui, 'developer-information', state.developerText);
+  setText({ ui, id: 'developer-information', text: state.developerText });
 }

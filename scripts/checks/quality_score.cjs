@@ -22,7 +22,7 @@ const ts = loadTypeScript();
 
 const MAX_STATEMENTS = 5;
 const TEST_DSL_FUNCTIONS = new Set(['describe', 'it', 'test']);
-const MAX_PARAMS = 3;
+const MAX_PARAMS = 2;
 const MAX_FILE_LINES = 300;
 const MAX_CONDITION_COLUMNS = 80;
 const MAX_LOGICAL_OPERATORS = 2;
@@ -374,7 +374,7 @@ function measureDuplicates(records) {
 
 const ITEMS = [
   ['함수 길이(문장 5개 이하)', 20, measureStatements],
-  ['인자 개수(3개 이하)', 5, measureParamCount],
+  ['인자 개수(2개 이하)', 5, measureParamCount],
   ['읽히는 인자(플래그·이웃한 같은 타입 없음)', 10, measureReadableParams],
   ['else if 없음', 5, measureElseIf],
   ['제어문 중괄호', 5, measureBraces],

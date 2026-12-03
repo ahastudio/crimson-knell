@@ -47,29 +47,29 @@ function pressButton(page: Page, selector: string): Promise<void> {
 }
 
 function settleAndWalkRight(hooks: DeveloperHooks, timing: typeof TIMING): void {
-  hooks.step(timing.settleSeconds);
-  hooks.step(timing.walkRightSeconds, ['ArrowRight']);
-  hooks.step(timing.settleSeconds);
+  hooks.step({ seconds: timing.settleSeconds });
+  hooks.step({ seconds: timing.walkRightSeconds, codes: ['ArrowRight'] });
+  hooks.step({ seconds: timing.settleSeconds });
 }
 
 function settle(hooks: DeveloperHooks, timing: typeof TIMING): void {
-  hooks.step(timing.settleSeconds);
+  hooks.step({ seconds: timing.settleSeconds });
 }
 
 function walkedAfter(hooks: DeveloperHooks, timing: typeof TIMING): number {
   const before = hooks.app.game.player.x;
-  hooks.step(timing.holdSeconds);
+  hooks.step({ seconds: timing.holdSeconds });
   return hooks.app.game.player.x - before;
 }
 
 function riseAfter(hooks: DeveloperHooks, timing: typeof TIMING): number {
   const before = hooks.app.game.player.y;
-  hooks.step(timing.holdSeconds / 2);
+  hooks.step({ seconds: timing.holdSeconds / 2 });
   return before - hooks.app.game.player.y;
 }
 
 function isSwinging(hooks: DeveloperHooks, timing: typeof TIMING): boolean {
-  hooks.step(timing.swingSeconds);
+  hooks.step({ seconds: timing.swingSeconds });
   return hooks.app.game.player.attack !== null;
 }
 
@@ -78,9 +78,13 @@ async function walkWithStick(
   walk: { push: { x: number; y: number }; walkRightSeconds: number },
 ): Promise<number> {
   await openPlay(page);
-  await runInGame(page, settleAndWalkRight, { ...TIMING, walkRightSeconds: walk.walkRightSeconds });
+  await runInGame({
+    page,
+    script: settleAndWalkRight,
+    argument: { ...TIMING, walkRightSeconds: walk.walkRightSeconds },
+  });
   await pushStick(page, walk.push);
-  return runInGame(page, walkedAfter, TIMING);
+  return runInGame({ page, script: walkedAfter, argument: TIMING });
 }
 
 async function buttonWidthAt(
@@ -98,8 +102,8 @@ test.describe('모바일 터치 조작', () => {
       walkRightSeconds: 0,
     });
     await releaseStick(page);
-    await runInGame(page, settle, TIMING);
-    const stopped = await runInGame(page, walkedAfter, TIMING);
+    await runInGame({ page, script: settle, argument: TIMING });
+    const stopped = await runInGame({ page, script: walkedAfter, argument: TIMING });
     expect([walked > MOVED_PIXELS, stopped]).toEqual([true, 0]);
   });
 
@@ -113,25 +117,24 @@ test.describe('모바일 터치 조작', () => {
 
   test('X 버튼을 누르면 주인공이 뛰어오른다', async ({ page }) => {
     await openPlay(page);
-    await runInGame(page, settle, TIMING);
+    await runInGame({ page, script: settle, argument: TIMING });
     await pressButton(page, '#touch-jump');
-    expect((await runInGame(page, riseAfter, TIMING)) > MOVED_PIXELS).toBe(true);
+    expect((await runInGame({ page, script: riseAfter, argument: TIMING })) > MOVED_PIXELS).toBe(
+      true,
+    );
   });
 
   test('Z 버튼을 누르면 주인공이 칼을 휘두른다', async ({ page }) => {
     await openPlay(page);
-    await runInGame(page, settle, TIMING);
+    await runInGame({ page, script: settle, argument: TIMING });
     await pressButton(page, '#touch-attack');
-    expect(await runInGame(page, isSwinging, TIMING)).toBe(true);
+    expect(await runInGame({ page, script: isSwinging, argument: TIMING })).toBe(true);
   });
 
   test('터치 화면에서는 스틱과 버튼 두 개가 보인다', async ({ page }) => {
     await openPlay(page);
     const selectors = ['#touch-stick', '#touch-jump', '#touch-attack'];
-    const visible = await Promise.all(
-      selectors.map((selector) => page.locator(selector).isVisible()),
-    );
-    expect(visible).toEqual([true, true, true]);
+    await Promise.all(selectors.map((selector) => expect(page.locator(selector)).toBeVisible()));
   });
 });
 
@@ -175,19 +178,19 @@ test.describe('화면 가로 폭', () => {
 
 function enterGameOver(hooks: DeveloperHooks, wait: { seconds: number }): string {
   Object.assign(hooks.app.game, { scene: 'gameover', sceneSeconds: 0 });
-  hooks.step(wait.seconds);
+  hooks.step({ seconds: wait.seconds });
   return hooks.app.game.scene;
 }
 
 function enterEnding(hooks: DeveloperHooks, wait: { seconds: number }): boolean {
   hooks.app.game.isWon = true;
   hooks.app.game.sceneSeconds = 0;
-  hooks.step(wait.seconds);
+  hooks.step({ seconds: wait.seconds });
   return hooks.app.game.isWon;
 }
 
 function stateAfterButton(hooks: DeveloperHooks, wait: { seconds: number }): string {
-  hooks.step(wait.seconds);
+  hooks.step({ seconds: wait.seconds });
   return `${hooks.app.game.scene}:${String(hooks.app.game.isWon)}`;
 }
 
@@ -202,7 +205,7 @@ async function shownControls(page: Page, buttonSelector: string): Promise<boolea
 
 async function pressAndStep(page: Page, selector: string): Promise<string> {
   await pressButton(page, selector);
-  return runInGame(page, stateAfterButton, { seconds: 0.2 });
+  return runInGame({ page, script: stateAfterButton, argument: { seconds: 0.2 } });
 }
 
 test.describe('화면별 스틱과 버튼', () => {
@@ -221,7 +224,7 @@ test.describe('화면별 스틱과 버튼', () => {
     page,
   }) => {
     await openPlay(page);
-    await runInGame(page, enterGameOver, SCREEN_WAIT);
+    await runInGame({ page, script: enterGameOver, argument: SCREEN_WAIT });
     const shown = await shownControls(page, '#restart-button');
     expect([shown, await pressAndStep(page, '#restart-button')]).toEqual([
       [false, true],
@@ -233,7 +236,7 @@ test.describe('화면별 스틱과 버튼', () => {
     page,
   }) => {
     await openPlay(page);
-    await runInGame(page, enterEnding, SCREEN_WAIT);
+    await runInGame({ page, script: enterEnding, argument: SCREEN_WAIT });
     const shown = await shownControls(page, '#ending-button');
     expect([shown, await pressAndStep(page, '#ending-button')]).toEqual([
       [false, true],

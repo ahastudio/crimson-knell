@@ -7,11 +7,15 @@ export type GameScript<Argument, Result> = (hooks: DeveloperHooks, argument: Arg
  * 스크립트를 브라우저의 게임 훅으로 돌린다.
  * 스크립트는 문자열로 넘어가므로 바깥 변수를 쓰지 않고 필요한 값은 모두 argument로 받는다.
  */
-export function runInGame<Argument, Result>(
-  page: Page,
-  script: GameScript<Argument, Result>,
-  argument: Argument,
-): Promise<Result> {
+export function runInGame<Argument, Result>({
+  page,
+  script,
+  argument,
+}: {
+  page: Page;
+  script: GameScript<Argument, Result>;
+  argument: Argument;
+}): Promise<Result> {
   return page.evaluate<Result>(
     `(${script.toString()})(window.crimsonKnell, ${JSON.stringify(argument)})`,
   );
@@ -45,6 +49,6 @@ export async function openPlay(page: Page): Promise<string[]> {
   const errors = collectErrors(page);
   await page.goto('/');
   await waitForScene(page, 'title');
-  await runInGame(page, startPausedPlay, null);
+  await runInGame({ page, script: startPausedPlay, argument: null });
   return errors;
 }

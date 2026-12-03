@@ -14,7 +14,7 @@ function pressed(...codes: string[]): Input {
 }
 
 function played(game: Game, input: Input = createInput()): Game {
-  updatePlay(game, input, FIXED_STEP_SECONDS);
+  updatePlay({ game, input, deltaSeconds: FIXED_STEP_SECONDS });
   return game;
 }
 
@@ -32,10 +32,34 @@ describe('도움말', () => {
   });
 });
 
+describe('치트', () => {
+  it('Tab을 켜면 모든 능력을 얻는다', () => {
+    const game = played(createTestGame(), pressed('Tab'));
+    expect([
+      game.abilities.hasDoubleJump,
+      game.abilities.hasDash,
+      game.abilities.hasWallJump,
+    ]).toEqual([true, true, true]);
+  });
+
+  it('치트가 준 능력만 기록하고 원래 가진 능력은 기록하지 않는다', () => {
+    const game = createTestGame();
+    game.abilities.hasDash = true;
+    played(game, pressed('Tab'));
+    expect([...game.abilities.cheatGranted].sort()).toEqual(['hasDoubleJump', 'hasWallJump']);
+  });
+
+  it('Tab을 누르면 켜지고 다시 누르면 꺼진다', () => {
+    const game = played(createTestGame(), pressed('Tab'));
+    const isOn = game.isCheating;
+    expect([isOn, played(game, pressed('Tab')).isCheating]).toEqual([true, false]);
+  });
+});
+
 describe('updatePlay', () => {
   it('히트 스톱 동안에는 세계가 멈추지만 입력은 버퍼에 담긴다', () => {
     const game = createTestGame();
-    game.hitStopSeconds = ATTACK.hitStopSeconds;
+    game.screenEffects.hitStopSeconds = ATTACK.hitStopSeconds;
     const y = game.player.y;
     expect([played(game, pressed('KeyX')).player.y, game.player.jumpBufferSeconds]).toEqual([
       y,

@@ -13,6 +13,10 @@ describe('handleKeys', () => {
     ]);
   });
 
+  it('치트 키도 브라우저가 화면 포커스를 옮기지 않게 알려 준다', () => {
+    expect(pressGameKey(createControls(), 'Tab')).toBe(true);
+  });
+
   it('뗀 키는 입력에서 빠진다', () => {
     const controls = createControls();
     pressGameKey(controls, 'ArrowRight');

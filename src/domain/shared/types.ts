@@ -1,5 +1,7 @@
-export type Area = 'cemetery' | 'church';
-export type EnemyKind = 'skeleton' | 'ghost' | 'cat' | 'ghoul' | 'wizard' | 'angel';
+export type Area = 'cemetery' | 'church' | 'swamp';
+export type SealKind = 'red' | 'blue' | 'gold';
+export type LeverColor = 'green' | 'purple' | 'orange';
+export type EnemyKind = 'skeleton' | 'ghost' | 'cat' | 'ghoul' | 'wizard' | 'angel' | 'spider';
 export type EnemyState =
   | 'hidden'
   | 'rise'
@@ -13,7 +15,16 @@ export type EnemyState =
 export type Scene = 'loading' | 'title' | 'play' | 'gameover';
 export type Facing = -1 | 1;
 type AttackDirection = 'side' | 'down';
-export type Action = 'left' | 'right' | 'down' | 'jump' | 'attack' | 'help' | 'start';
+export type Action =
+  | 'left'
+  | 'right'
+  | 'down'
+  | 'jump'
+  | 'attack'
+  | 'dash'
+  | 'help'
+  | 'start'
+  | 'cheat';
 
 export interface Point {
   x: number;
@@ -32,6 +43,7 @@ export interface Placement {
 
 export interface Spawn extends Placement {
   kind: EnemyKind;
+  isGuardian?: boolean;
 }
 
 export interface Prop extends Placement {
@@ -42,6 +54,7 @@ export interface Room {
   id: string;
   name: string;
   area: Area;
+  tint?: string;
   worldColumn: number;
   worldRow: number;
   columns: number;
@@ -49,15 +62,31 @@ export interface Room {
   grid: string[][];
   spawns: Spawn[];
   props: Prop[];
-  shrine: Placement | null;
+  statue: Placement | null;
   start: Placement | null;
   wallHp: number;
+  movers: Mover[];
+}
+
+export type MoverKind = 'platformX' | 'platformY' | 'flame';
+
+/**
+ * 움직이는 발판과 불덩이 함정이다. axis 방향으로 origin에서 origin + range까지 오간다.
+ */
+export interface Mover extends Box {
+  kind: MoverKind;
+  axis: 'x' | 'y';
+  origin: number;
+  range: number;
+  speed: number;
+  direction: 1 | -1;
 }
 
 export interface RoomDefinition {
   id: string;
   name: string;
   area: Area;
+  tint?: string;
   worldColumn: number;
   worldRow: number;
   map: readonly string[];
@@ -81,11 +110,14 @@ export interface Player extends Box {
   attackBufferSeconds: number;
   attackCooldownSeconds: number;
   jumpCount: number;
+  dashSeconds: number;
+  dashCooldownSeconds: number;
+  hasAirDashed: boolean;
+  wallLockSeconds: number;
   hp: number;
   invincibleSeconds: number;
   hurtSeconds: number;
   animationSeconds: number;
-  safePosition: Point | null;
   attack: Attack | null;
 }
 
@@ -104,6 +136,7 @@ export interface Enemy extends Box {
   hasFired: boolean;
   homeY: number;
   isDead: boolean;
+  isGuardian: boolean;
 }
 
 export interface Shot extends Point {
@@ -137,11 +170,42 @@ export interface View {
   height: number;
 }
 
+export interface Checkpoint {
+  room: Room;
+  placement: Placement;
+}
+
+export type AbilityFlag = 'hasDoubleJump' | 'hasDash' | 'hasWallJump';
+
+/**
+ * 얻은 능력이다. cheatGranted는 Tab 치트가 준 능력이며 저장하지 않는다.
+ */
+interface Abilities {
+  hasDoubleJump: boolean;
+  hasDash: boolean;
+  hasWallJump: boolean;
+  cheatGranted: Set<AbilityFlag>;
+}
+
+interface Collection {
+  relicCount: number;
+  totalRelics: number;
+  healthFragments: number;
+}
+
+interface ScreenEffects {
+  hitStopSeconds: number;
+  shakeSeconds: number;
+  fadeLevel: number;
+}
+
 export interface Game {
   rooms: Room[];
   room: Room;
   startRoom: Room;
   startPlacement: Placement;
+  checkpoint: Checkpoint | null;
+  defeatedGuardians: Set<string>;
   player: Player;
   enemies: Enemy[];
   shots: Shot[];
@@ -149,18 +213,22 @@ export interface Game {
   debris: Debris[];
   camera: Point;
   visitedRoomIds: Set<string>;
-  hasDoubleJump: boolean;
+  abilities: Abilities;
+  maxHp: number;
+  collection: Collection;
+  seals: Set<SealKind>;
   isBossDefeated: boolean;
   bossHp: number | null;
   isWon: boolean;
+  isCheating: boolean;
+  movers: Mover[];
   winDelaySeconds: number;
   message: Message;
   scene: Scene;
   sceneSeconds: number;
   isHelpOpen: boolean;
-  hitStopSeconds: number;
-  shakeSeconds: number;
-  fadeLevel: number;
+  hasLoadFailed: boolean;
+  screenEffects: ScreenEffects;
   timeSeconds: number;
   view: View;
   random: () => number;

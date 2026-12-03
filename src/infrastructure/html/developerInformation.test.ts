@@ -38,9 +38,13 @@ describe('개발용 정보', () => {
     const stats = createFrameStats();
     recordFrame(stats, { time: 0, updates: 1, drawMilliseconds: 0 });
     recordFrame(stats, { time: FRAME_MILLISECONDS, updates: 1, drawMilliseconds: 0 });
-    const lines = describeDeveloperInformation(createTestGame(), stats, {
-      layout: LAYOUT,
-      pixelRatio: 1,
+    const lines = describeDeveloperInformation({
+      game: createTestGame(),
+      stats,
+      screen: {
+        layout: LAYOUT,
+        pixelRatio: 1,
+      },
     }).split('\n');
     expect([
       lines.length,
@@ -55,20 +59,28 @@ describe('개발용 정보', () => {
     const stats = createFrameStats();
     recordFrame(stats, { time: 0, updates: 0, drawMilliseconds: 0 });
     expect(
-      describeDeveloperInformation(createTestGame(), stats, {
-        layout: LAYOUT,
-        pixelRatio: 1,
+      describeDeveloperInformation({
+        game: createTestGame(),
+        stats,
+        screen: {
+          layout: LAYOUT,
+          pixelRatio: 1,
+        },
       }).startsWith('FPS 0.0  frame 0.00ms'),
     ).toBe(true);
   });
 
   it('남은 적은 쓰러지지 않은 적만 센다', () => {
     const game = createTestGame();
-    addEnemy(game, 'ghoul');
-    addEnemy(game, 'cat', { isDead: true });
-    const text = describeDeveloperInformation(game, createFrameStats(), {
-      layout: LAYOUT,
-      pixelRatio: 1,
+    addEnemy({ game, kind: 'ghoul' });
+    addEnemy({ game, kind: 'cat', overrides: { isDead: true } });
+    const text = describeDeveloperInformation({
+      game,
+      stats: createFrameStats(),
+      screen: {
+        layout: LAYOUT,
+        pixelRatio: 1,
+      },
     });
     expect(text.includes('enemies 1')).toBe(true);
   });

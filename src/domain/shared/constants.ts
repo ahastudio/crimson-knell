@@ -10,11 +10,23 @@ export const FIXED_STEP_SECONDS = 1 / FIXED_STEPS_PER_SECOND;
 export const MAX_FRAME_SECONDS = 0.1;
 export const MILLISECONDS_PER_SECOND = 1000;
 
-export const SOLID_CELLS = '#X';
-export const ONE_WAY_CELL = '=';
-export const EMPTY_CELL = '.';
-export const SPIKE_CELL = '^';
-export const BREAKABLE_CELL = 'X';
+export const GUARDIAN_HP = 30;
+export const GUARDIAN_SPEED_FACTOR = 1.7;
+export const GUARDIAN_TOUCH_DAMAGE = 2;
+export const BELL_DOOR_GUARDIANS = 5;
+export const HEALTH_FRAGMENTS_PER_HEART = 4;
+
+export const MOVERS = {
+  platformWidth: 48,
+  platformHeight: 6,
+  platformSpeed: 40,
+  platformRange: 96,
+  liftRange: 80,
+  flameSize: 14,
+  flameSpeed: 55,
+  flameRange: 112,
+  ridingTolerancePixels: 1,
+};
 
 export const PLAYER = {
   width: 24,
@@ -35,11 +47,25 @@ export const PLAYER = {
   hurtLockSeconds: 0.28,
   hurtSpeedX: 170,
   hurtSpeedY: -260,
-  safeSpikeMarginPixels: 20,
   spikeInsetPixels: 2,
   spikeTopInsetPixels: 8,
-  shrineReachPixels: 20,
-  shrineFeetTolerancePixels: 8,
+  statueReachPixels: 20,
+  statueFeetTolerancePixels: 8,
+} as const;
+
+export const DASH = {
+  speed: 380,
+  seconds: 0.16,
+  cooldownSeconds: 0.45,
+  barrierReachPixels: 3,
+} as const;
+
+export const WALL_JUMP = {
+  slideSpeed: 70,
+  jumpScale: 0.95,
+  kickSpeed: 170,
+  lockSeconds: 0.16,
+  probePixels: 1,
 } as const;
 
 export const ATTACK = {
@@ -69,8 +95,8 @@ export const EFFECTS = {
   wallShakeSeconds: 0.18,
   bossShakeSeconds: 0.6,
   bossStopSeconds: 0.25,
-  shrineStopSeconds: 0.2,
-  shrineShakeSeconds: 0.2,
+  statueStopSeconds: 0.2,
+  statueShakeSeconds: 0.2,
   winDelaySeconds: 2.2,
   fadeOutPerSecond: 2.5,
   roomFadeLevel: 0.8,
@@ -125,6 +151,7 @@ export const ENEMY_TYPES: Readonly<Record<EnemyKind, EnemyType>> = {
     ...CEMETERY_BURST,
   },
   cat: { hp: 4, width: 40, height: 22, speed: 60, ...WALKER, ...CEMETERY_BURST },
+  spider: { hp: 2, width: 26, height: 16, speed: 70, ...WALKER, ...CEMETERY_BURST },
   ghoul: { hp: 3, width: 18, height: 38, speed: 45, ...WALKER, ...CHURCH_BURST },
   wizard: { hp: 3, width: 18, height: 40, speed: 0, ...WALKER, ...CHURCH_BURST },
   angel: { hp: 14, width: 36, height: 48, speed: 0, isFlying: true, isBoss: true, ...CHURCH_BURST },

@@ -26,10 +26,10 @@ function loseLastHealth(
     const player = Object.assign(hooks.app.game.player, { hp: 1, invincibleSeconds: 0 });
     const ghoul = findGhoul();
     Object.assign(ghoul, { x: player.x, y: player.y + player.height - ghoul.height });
-    hooks.step(defeat.hitSeconds);
+    hooks.step({ seconds: defeat.hitSeconds });
   }
   function pressEarly(): string {
-    hooks.step(defeat.pressSeconds, ['KeyZ']);
+    hooks.step({ seconds: defeat.pressSeconds, codes: ['KeyZ'] });
     return hooks.app.game.scene;
   }
   hooks.enterRoom('C');
@@ -43,8 +43,8 @@ function restartAfterPrompt(
   hooks: DeveloperHooks,
   defeat: typeof DEFEAT,
 ): { scene: string; roomId: string; hp: number } {
-  hooks.step(defeat.promptWaitSeconds);
-  hooks.step(defeat.pressSeconds, ['KeyZ']);
+  hooks.step({ seconds: defeat.promptWaitSeconds });
+  hooks.step({ seconds: defeat.pressSeconds, codes: ['KeyZ'] });
   const game = hooks.app.game;
   return { scene: game.scene, roomId: game.room.id, hp: game.player.hp };
 }
@@ -54,8 +54,8 @@ test.describe('게임 오버', () => {
     page,
   }) => {
     const errors = await openPlay(page);
-    const defeat = await runInGame(page, loseLastHealth, DEFEAT);
-    const restart = await runInGame(page, restartAfterPrompt, DEFEAT);
+    const defeat = await runInGame({ page, script: loseLastHealth, argument: DEFEAT });
+    const restart = await runInGame({ page, script: restartAfterPrompt, argument: DEFEAT });
     expect([defeat, restart, errors]).toEqual([
       { sceneAfterHit: 'gameover', sceneAfterEarlyPress: 'gameover' },
       { scene: 'play', roomId: 'A', hp: PLAYER.maxHp },

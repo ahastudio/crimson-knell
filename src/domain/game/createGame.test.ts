@@ -15,7 +15,7 @@ describe('createGame', () => {
       game.startPlacement,
       game.scene,
       game.player.hp,
-      game.hasDoubleJump,
+      game.abilities.hasDoubleJump,
     ]).toEqual(['묘지 입구', game.startRoom.start, 'loading', PLAYER.maxHp, false]);
   });
 });

@@ -24,7 +24,7 @@ export function createTestGame(definitions: readonly RoomDefinition[] = [FLAT_RO
   return game;
 }
 
-export function standAt(game: Game, column: number, row: number): void {
+export function standAt({ game, column, row }: { game: Game; column: number; row: number }): void {
   placePlayer(game.player, {
     centerX: column * TILE_SIZE + TILE_SIZE / 2,
     feetY: (row + 1) * TILE_SIZE,

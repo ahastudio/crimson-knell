@@ -13,9 +13,17 @@ interface Frame {
 /**
  * 한 프레임 동안 고정 간격으로 게임을 돌리고 화면에 보인다.
  */
-export function advanceGame(game: Game, frame: Frame, screen: GameScreen): void {
+export function advanceGame({
+  game,
+  frame,
+  screen,
+}: {
+  game: Game;
+  frame: Frame;
+  screen: GameScreen;
+}): void {
   for (let step = 0; step < frame.steps; step += 1) {
-    updateGame(game, frame.input, FIXED_STEP_SECONDS);
+    updateGame({ game, input: frame.input, deltaSeconds: FIXED_STEP_SECONDS });
     clearPressed(frame.input);
   }
   screen.show(game, { time: frame.time, updates: frame.steps });

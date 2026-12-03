@@ -54,11 +54,15 @@ function describePlayer(game: Game): string {
   return `player ${position}  ${velocity}  ground ${String(player.isOnGround)}  hp ${String(player.hp)}`;
 }
 
-export function describeDeveloperInformation(
-  game: Game,
-  stats: FrameStats,
-  screen: { layout: ScreenLayout; pixelRatio: number },
-): string {
+export function describeDeveloperInformation({
+  game,
+  stats,
+  screen,
+}: {
+  game: Game;
+  stats: FrameStats;
+  screen: { layout: ScreenLayout; pixelRatio: number };
+}): string {
   const alive = game.enemies.filter((enemy) => !enemy.isDead).length;
   const world = `scene ${game.scene}  room ${game.room.id}  enemies ${String(alive)}  shots ${String(game.shots.length)}`;
   return [

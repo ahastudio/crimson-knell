@@ -3,7 +3,7 @@
  * Biome가 검사하지 않는 코드 규칙을 TypeScript 구문 트리로 검사한다.
  * 사용: node scripts/checks/check_code_rules.cjs <폴더> [<폴더> ...]
  * 규칙: 이름에 줄임말을 쓰지 않는다, 한 줄 JSDoc을 쓰지 않는다, else를 쓰지 않는다,
- * 함수 본문은 문장 5개 이하, 함수 인자는 3개 이하.
+ * 함수 본문은 문장 5개 이하, 함수 인자는 2개 이하(그 이상은 객체 하나로 받는다, RORO).
  * 어기면 파일, 줄, 이유를 출력하고 종료 코드 1로 끝난다.
  */
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const ts = require('typescript');
 
 const MAX_STATEMENTS = 5;
 const TEST_DSL_FUNCTIONS = new Set(['describe', 'it', 'test']);
-const MAX_PARAMETERS = 3;
+const MAX_PARAMETERS = 2;
 const SHORT_WORDS = new Set(['id', 'ui', 'to', 'in', 'of', 'is', 'on', 'up', 'as', 'at', 'by', 'or', 'if', 'no', 'x', 'y', 'z']);
 const DOMAIN_WORDS = new Set(['hp', 'fx']);
 const BANNED_WORDS = new Set([

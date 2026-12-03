@@ -1,13 +1,8 @@
-import type { AssetStore, RandomSource } from '../../application/ports';
+import type { AssetStore, KeyListener, RandomSource, SaveStore } from '../../application/ports';
 import { listenTouchControls } from '../html/touchControls';
 import { createLoadingProgress, createPictureStore } from '../images/pictureStore';
 import { type BrowserScreen, createGameScreen } from '../screen/gameScreen';
-
-interface KeyListener {
-  press: (code: string) => boolean;
-  release: (code: string) => void;
-  releaseAll: () => void;
-}
+import { createSaveStore } from './saveStore';
 
 interface BrowserSetting {
   window: Window;
@@ -18,6 +13,7 @@ interface BrowserSetting {
 interface BrowserPlatform {
   screen: BrowserScreen;
   assets: AssetStore;
+  saves: SaveStore;
   random: RandomSource;
   requestFrames: (onFrame: (time: number) => void) => void;
   onResize: (handler: () => void) => void;
@@ -63,6 +59,7 @@ export function createBrowserPlatform(setting: BrowserSetting): BrowserPlatform 
   return {
     screen,
     assets: createPictureStore(window.document, { renderer: screen.renderer, progress }),
+    saves: createSaveStore(window),
     random,
     requestFrames: (onFrame) => requestFrames(window, onFrame),
     onResize: (handler) => window.addEventListener('resize', handler),
