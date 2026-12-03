@@ -20,7 +20,7 @@ function drawEffect(effect: Partial<Effect>): ReturnType<typeof createTestRender
     y: 0,
     ...effect,
   });
-  drawEffects(renderer, game, { x: 0, y: 0 });
+  drawEffects({ renderer, game, camera: { x: 0, y: 0 } });
   return renderer;
 }
 
@@ -37,7 +37,7 @@ describe('drawEffects', () => {
   it('처치 불꽃은 칸이 남아 있을 때만 그린다', () => {
     const fresh = drawEffect({});
     const finished = drawEffect({ ageSeconds: LATE });
-    const unknown = drawEffect({ sheet: '없는 그림' });
+    const unknown = drawEffect({ sheet: '없는 이미지' });
     expect(
       [fresh, finished, unknown].map(
         (renderer) => vi.mocked(renderer.surface.drawImage).mock.calls.length,
@@ -49,7 +49,7 @@ describe('drawEffects', () => {
     const renderer = createTestRenderer();
     const game = createTestGame();
     game.debris.push({ x: 0, y: 0, velocityX: 0, velocityY: 0, ageSeconds: 0 });
-    drawEffects(renderer, game, { x: 0, y: 0 });
+    drawEffects({ renderer, game, camera: { x: 0, y: 0 } });
     expect(vi.mocked(renderer.surface.fillRect).mock.calls.length).toBe(1);
   });
 });

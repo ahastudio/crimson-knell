@@ -1,10 +1,13 @@
 import { isHeld } from '../input/input';
 import { boxAround, overlaps } from '../shared/boxes';
-import { ATTACK, BREAKABLE_CELL } from '../shared/constants';
+import { BREAKABLE_CELL } from '../shared/cellKinds';
+import { ATTACK } from '../shared/constants';
 import type { Attack, Box, Enemy, Facing, Game, Input, Player } from '../shared/types';
+import { update } from '../shared/update';
 import { hasCellInBox } from '../world/cellsInBox';
 import { hitWall } from './breakWall';
 import { damageEnemy } from './damageEnemy';
+import { pullLevers } from './levers';
 
 function downBox(player: Player, centerX: number): Box {
   const width = ATTACK.downWidthPixels;
@@ -45,31 +48,41 @@ function startAttack(player: Player, input: Input): void {
     hasHitWall: false,
     hasBounced: false,
   };
-  player.attackCooldownSeconds = ATTACK.cooldownSeconds;
-  player.attackBufferSeconds = 0;
+  update(player, {
+    attackCooldownSeconds: ATTACK.cooldownSeconds,
+    attackBufferSeconds: 0,
+  });
 }
 
-function hitDirection(player: Player, attack: Attack, enemy: Enemy): Facing {
+function hitDirection({
+  player,
+  attack,
+  enemy,
+}: {
+  player: Player;
+  attack: Attack;
+  enemy: Enemy;
+}): Facing {
   if (attack.direction === 'side') {
     return player.facing;
   }
   return enemy.x >= player.x ? 1 : -1;
 }
 
-function hitEnemies(game: Game, attack: Attack, box: Box): boolean {
+function hitEnemies({ game, attack, box }: { game: Game; attack: Attack; box: Box }): boolean {
   const targets = game.enemies.filter(
     (enemy) => !enemy.isDead && enemy.state !== 'hidden' && !attack.hitEnemies.has(enemy),
   );
   const struck = targets.filter((enemy) => overlaps(box, enemy));
   for (const enemy of struck) {
-    strikeEnemy(game, attack, enemy);
+    strikeEnemy({ game, attack, enemy });
   }
   return struck.length > 0;
 }
 
-function strikeEnemy(game: Game, attack: Attack, enemy: Enemy): void {
+function strikeEnemy({ game, attack, enemy }: { game: Game; attack: Attack; enemy: Enemy }): void {
   attack.hitEnemies.add(enemy);
-  damageEnemy(game, enemy, hitDirection(game.player, attack, enemy));
+  damageEnemy({ game, enemy, direction: hitDirection({ player: game.player, attack, enemy }) });
 }
 
 function hitShots(game: Game, box: Box): boolean {
@@ -90,29 +103,36 @@ function hitShots(game: Game, box: Box): boolean {
   return struck.length > 0;
 }
 
-function hitWallOnce(game: Game, attack: Attack, box: Box): boolean {
-  if (attack.hasHitWall || !hasCellInBox(game.room, box, BREAKABLE_CELL)) {
+function canHitWall({ game, attack, box }: { game: Game; attack: Attack; box: Box }): boolean {
+  return !attack.hasHitWall && hasCellInBox({ room: game.room, box, cell: BREAKABLE_CELL });
+}
+
+function hitWallOnce({ game, attack, box }: { game: Game; attack: Attack; box: Box }): boolean {
+  if (!canHitWall({ game, attack, box })) {
     return false;
   }
   attack.hasHitWall = true;
-  hitWall(game, box, game.player.facing);
+  hitWall({ game, box, facing: game.player.facing });
   return true;
 }
 
 function bounce(player: Player, attack: Attack): void {
   if (attack.direction === 'down' && !attack.hasBounced) {
     attack.hasBounced = true;
-    player.velocityY = -ATTACK.bounceSpeed;
-    player.jumpCount = 1;
+    update(player, {
+      velocityY: -ATTACK.bounceSpeed,
+      jumpCount: 1,
+    });
   }
 }
 
 function strike(game: Game, attack: Attack): void {
   const box = attackBox(game.player, attack);
+  pullLevers(game, box);
   const results = [
-    hitEnemies(game, attack, box),
+    hitEnemies({ game, attack, box }),
     hitShots(game, box),
-    hitWallOnce(game, attack, box),
+    hitWallOnce({ game, attack, box }),
   ];
   if (results.includes(true)) {
     bounce(game.player, attack);
@@ -126,7 +146,15 @@ function isActive(attack: Attack): boolean {
   );
 }
 
-function advanceAttack(game: Game, attack: Attack, deltaSeconds: number): void {
+function advanceAttack({
+  game,
+  attack,
+  deltaSeconds,
+}: {
+  game: Game;
+  attack: Attack;
+  deltaSeconds: number;
+}): void {
   attack.elapsedSeconds += deltaSeconds;
   if (attack.elapsedSeconds >= ATTACK.durationSeconds) {
     game.player.attack = null;
@@ -141,16 +169,24 @@ function strikeWhileActive(game: Game, attack: Attack): void {
   }
 }
 
-export function updateAttack(game: Game, input: Input, deltaSeconds: number): void {
+export function updateAttack({
+  game,
+  input,
+  deltaSeconds,
+}: {
+  game: Game;
+  input: Input;
+  deltaSeconds: number;
+}): void {
   game.player.attackCooldownSeconds -= deltaSeconds;
-  startAttackWhenReady(game.player, input);
+  startAttackWhenReady(game, input);
   if (game.player.attack !== null) {
-    advanceAttack(game, game.player.attack, deltaSeconds);
+    advanceAttack({ game, attack: game.player.attack, deltaSeconds });
   }
 }
 
-function startAttackWhenReady(player: Player, input: Input): void {
-  if (isReadyToAttack(player)) {
-    startAttack(player, input);
+function startAttackWhenReady(game: Game, input: Input): void {
+  if (isReadyToAttack(game.player)) {
+    startAttack(game.player, input);
   }
 }

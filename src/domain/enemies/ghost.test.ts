@@ -19,8 +19,12 @@ function frameOf(offsetX: number, offsetY: number): EnemyFrame {
 
 function updatedGhost(overrides: Partial<Enemy>, frame: EnemyFrame): Enemy {
   const game = createTestGame();
-  const ghost = addEnemy(game, 'ghost', { x: 0, homeY: 0, ageSeconds: 0, ...overrides });
-  updateGhost(game, ghost, frame);
+  const ghost = addEnemy({
+    game,
+    kind: 'ghost',
+    overrides: { x: 0, homeY: 0, ageSeconds: 0, ...overrides },
+  });
+  updateGhost({ game, enemy: ghost, frame });
   return ghost;
 }
 

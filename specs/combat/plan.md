@@ -222,11 +222,11 @@ Game
 
 ### Step 14: Infrastructure Layer - 적 그리기
 
-**Red:** `src/infrastructure/canvas/drawEnemies.test.ts` - 「해골은 숨으면 일어나기 첫 칸, 일어나는 중이면 일어나기, 걸으면 걷기 그림이다」. E2E 테스트에서 적의 상태가 화면에 보이도록, Infrastructure가 종류와 상태에 맞는 그림을 골라 그려야 한다.
+**Red:** `src/infrastructure/canvas/drawEnemies.test.ts` - 「해골은 숨으면 일어나기 첫 칸, 일어나는 중이면 일어나기, 걸으면 걷기 이미지다」. E2E 테스트에서 적의 상태가 화면에 보이도록, Infrastructure가 종류와 상태에 맞는 이미지를 골라 그려야 한다.
 
 **Green:** `src/infrastructure/canvas/drawEnemies.ts` - `drawEnemies`. 이 Step은 앞선 Step에서 정한 Port의 Adapter 구현이다. 구현하는 Port: `GameScreen`(Application Layer, `src/application/ports.ts`). 안쪽 Layer: 막아 둘 stub이 없다. 교체하는 바깥 stub: 가짜 그리기의 적 부분.
 
-**Refactoring:** 그림 고르기는 종류별 함수 표(`POSES`)로 둔다.
+**Refactoring:** 이미지 고르기는 종류별 함수 표(`POSES`)로 둔다.
 
 ### Step 15: Infrastructure Layer - 체력 막대
 

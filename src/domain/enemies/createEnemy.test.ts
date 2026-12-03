@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMY_BEHAVIOR, ENEMY_TYPES } from '../shared/constants';
+import { ENEMY_BEHAVIOR, ENEMY_TYPES, GUARDIAN_HP } from '../shared/constants';
 import { createEnemy } from './createEnemy';
 
 const SPAWN = { centerX: 100, feetY: 200 };
@@ -46,5 +46,19 @@ describe('createEnemy', () => {
   it('보스가 아니면 기억한 보스 체력을 쓰지 않는다', () => {
     const enemy = createEnemy({ kind: 'cat', ...SPAWN }, { bossHp: 1, random: () => 0 });
     expect(enemy.hp).toBe(ENEMY_TYPES.cat.hp);
+  });
+
+  it('중간 보스는 보통 적보다 체력이 훨씬 많고 중간 보스로 표시된다', () => {
+    const guardian = createEnemy(
+      { kind: 'ghoul', isGuardian: true, ...SPAWN },
+      { bossHp: null, random: () => 0 },
+    );
+    const plain = createEnemy({ kind: 'ghoul', ...SPAWN }, { bossHp: null, random: () => 0 });
+    expect([guardian.hp, guardian.isGuardian, plain.hp, plain.isGuardian]).toEqual([
+      GUARDIAN_HP,
+      true,
+      ENEMY_TYPES.ghoul.hp,
+      false,
+    ]);
   });
 });

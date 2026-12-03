@@ -1,4 +1,4 @@
-import { ENEMY_BEHAVIOR, ENEMY_TYPES } from '../shared/constants';
+import { ENEMY_BEHAVIOR, ENEMY_TYPES, GUARDIAN_HP } from '../shared/constants';
 import type { Enemy, EnemyKind, EnemyState, Spawn } from '../shared/types';
 
 interface EnemyContext {
@@ -10,6 +10,7 @@ const START_STATES: Readonly<Record<EnemyKind, EnemyState>> = {
   skeleton: 'hidden',
   ghost: 'idle',
   cat: 'walk',
+  spider: 'walk',
   ghoul: 'walk',
   wizard: 'idle',
   angel: 'hover',
@@ -19,12 +20,17 @@ const START_LIFT_PIXELS: Readonly<Record<EnemyKind, number>> = {
   skeleton: 0,
   ghost: ENEMY_BEHAVIOR.ghostStartLiftPixels,
   cat: 0,
+  spider: 0,
   ghoul: 0,
   wizard: 0,
   angel: ENEMY_BEHAVIOR.angelStartLiftPixels,
 };
 
-function startHp(kind: EnemyKind, context: EnemyContext): number {
+function startHp(spawn: Spawn, context: EnemyContext): number {
+  const { kind } = spawn;
+  if (spawn.isGuardian === true) {
+    return GUARDIAN_HP;
+  }
   const isBoss = ENEMY_TYPES[kind].isBoss;
   return isBoss && context.bossHp !== null ? context.bossHp : ENEMY_TYPES[kind].hp;
 }
@@ -51,7 +57,8 @@ export function createEnemy(spawn: Spawn, context: EnemyContext): Enemy {
   };
   return {
     kind: spawn.kind,
-    hp: startHp(spawn.kind, context),
+    hp: startHp(spawn, context),
+    isGuardian: spawn.isGuardian === true,
     x: spawn.centerX - width / 2,
     y,
     width,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addEnemy } from '../../../tests/fixtures/enemyFixtures';
 import { createTestGame } from '../../../tests/fixtures/gameFixtures';
-import { ENEMY_TYPES, TILE_SIZE } from '../shared/constants';
+import { ENEMY_TYPES, GUARDIAN_SPEED_FACTOR, TILE_SIZE } from '../shared/constants';
 import type { Enemy, RoomDefinition } from '../shared/types';
 import { stepWalker } from './walker';
 
@@ -26,13 +26,17 @@ interface Step {
 
 function stepFrom(column: number, overrides: Partial<Enemy>): Step {
   const game = createTestGame([LEDGE]);
-  const enemy = addEnemy(game, 'ghoul', {
-    x: column * TILE_SIZE,
-    y: TILE_SIZE - ENEMY_TYPES.ghoul.height,
-    ...overrides,
+  const enemy = addEnemy({
+    game,
+    kind: 'ghoul',
+    overrides: {
+      x: column * TILE_SIZE,
+      y: TILE_SIZE - ENEMY_TYPES.ghoul.height,
+      ...overrides,
+    },
   });
   const start = enemy.x;
-  stepWalker(game.room, enemy, { speed: SPEED, deltaSeconds: DELTA });
+  stepWalker({ room: game.room, enemy, step: { speed: SPEED, deltaSeconds: DELTA } });
   return { start, enemy };
 }
 
@@ -47,6 +51,12 @@ describe('걷기', () => {
 
   it('오른쪽을 보면 오른쪽으로 걷는다', () => {
     expect(moved(stepFrom(EDGE_COLUMN, { facing: 1 }))).toBe(SPEED * DELTA);
+  });
+
+  it('중간 보스는 같은 속도 값으로도 더 빠르게 걷는다', () => {
+    expect(moved(stepFrom(MIDDLE_COLUMN, { facing: -1, isGuardian: true }))).toBeCloseTo(
+      -SPEED * DELTA * GUARDIAN_SPEED_FACTOR,
+    );
   });
 
   it('왼쪽 낭떠러지 앞에서는 오른쪽으로 돌아선다', () => {

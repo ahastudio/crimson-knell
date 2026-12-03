@@ -1,18 +1,25 @@
 import { ATTACK, EFFECTS, ENEMY_TYPES } from '../shared/constants';
+import { takeHeart } from '../shared/growth';
 import { say } from '../shared/messages';
 import type { Enemy, Facing, Game } from '../shared/types';
+import { update } from '../shared/update';
 
 function defeatBoss(game: Game): void {
-  game.isBossDefeated = true;
-  game.shakeSeconds = EFFECTS.bossShakeSeconds;
-  game.hitStopSeconds = EFFECTS.bossStopSeconds;
-  game.winDelaySeconds = EFFECTS.winDelaySeconds;
-  say(game.message, '종소리가 멎었습니다.', { seconds: 3 });
+  update(game, { isBossDefeated: true, winDelaySeconds: EFFECTS.winDelaySeconds });
+  update(game.screenEffects, {
+    shakeSeconds: EFFECTS.bossShakeSeconds,
+    hitStopSeconds: EFFECTS.bossStopSeconds,
+  });
+  say({ message: game.message, text: '종소리가 멎었습니다.', options: { seconds: 3 } });
 }
 
-function defeatEnemy(game: Game, enemy: Enemy): void {
+function defeatGuardian(game: Game): void {
+  game.defeatedGuardians.add(game.room.id);
+  takeHeart(game);
+}
+
+function leaveBurst(game: Game, enemy: Enemy): void {
   const type = ENEMY_TYPES[enemy.kind];
-  enemy.isDead = true;
   game.effects.push({
     kind: 'burst',
     sheet: type.burstSheet,
@@ -21,15 +28,29 @@ function defeatEnemy(game: Game, enemy: Enemy): void {
     x: enemy.x + enemy.width / 2,
     y: enemy.y + enemy.height,
   });
-  if (type.isBoss) {
+}
+
+function reward(game: Game, enemy: Enemy): void {
+  if (ENEMY_TYPES[enemy.kind].isBoss) {
     defeatBoss(game);
   }
+  if (enemy.isGuardian) {
+    defeatGuardian(game);
+  }
+}
+
+function defeatEnemy(game: Game, enemy: Enemy): void {
+  enemy.isDead = true;
+  leaveBurst(game, enemy);
+  reward(game, enemy);
 }
 
 function pushBack(enemy: Enemy, direction: Facing): void {
   if (!ENEMY_TYPES[enemy.kind].isBoss) {
-    enemy.knockbackSeconds = ATTACK.enemyKnockbackSeconds;
-    enemy.knockbackSpeed = direction * ATTACK.enemyKnockbackSpeed;
+    update(enemy, {
+      knockbackSeconds: ATTACK.enemyKnockbackSeconds,
+      knockbackSpeed: direction * ATTACK.enemyKnockbackSpeed,
+    });
   }
 }
 
@@ -39,7 +60,15 @@ function rememberBossHp(game: Game, enemy: Enemy): void {
   }
 }
 
-export function damageEnemy(game: Game, enemy: Enemy, direction: Facing): void {
+export function damageEnemy({
+  game,
+  enemy,
+  direction,
+}: {
+  game: Game;
+  enemy: Enemy;
+  direction: Facing;
+}): void {
   enemy.hp -= 1;
   enemy.flashSeconds = ATTACK.enemyFlashSeconds;
   pushBack(enemy, direction);
@@ -48,8 +77,10 @@ export function damageEnemy(game: Game, enemy: Enemy, direction: Facing): void {
 }
 
 function reactToHit(game: Game, enemy: Enemy): void {
-  game.hitStopSeconds = ATTACK.hitStopSeconds;
-  game.shakeSeconds = Math.max(game.shakeSeconds, EFFECTS.hitShakeSeconds);
+  update(game.screenEffects, {
+    hitStopSeconds: ATTACK.hitStopSeconds,
+    shakeSeconds: Math.max(game.screenEffects.shakeSeconds, EFFECTS.hitShakeSeconds),
+  });
   enemy.state = enemy.state === 'hidden' ? 'rise' : enemy.state;
   if (enemy.hp <= 0) {
     defeatEnemy(game, enemy);

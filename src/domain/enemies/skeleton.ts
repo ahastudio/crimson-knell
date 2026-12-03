@@ -10,27 +10,31 @@ const WAKE_RANGE = {
   y: ENEMY_BEHAVIOR.skeletonWakeRangeYPixels,
 };
 
-const waitUnderground: Behavior = (_game, enemy, frame) => {
+const waitUnderground: Behavior = ({ enemy, frame }) => {
   if (isWithin(frame.relation.toPlayer, WAKE_RANGE)) {
     changeState(enemy, 'rise');
   }
 };
 
-const riseFromGround: Behavior = (_game, enemy, frame) => {
+const riseFromGround: Behavior = ({ enemy, frame }) => {
   if (enemy.stateSeconds > ENEMY_BEHAVIOR.skeletonRiseSeconds) {
     changeState(enemy, 'walk');
     enemy.facing = facingToward(frame.relation.toPlayer.x, -1);
   }
 };
 
-const walkTowardPlayer: Behavior = (game, enemy, frame) => {
+const walkTowardPlayer: Behavior = ({ game, enemy, frame }) => {
   turnTowardEvery(enemy, {
     offsetX: frame.relation.toPlayer.x,
     everySeconds: ENEMY_BEHAVIOR.skeletonTurnSeconds,
   });
-  stepWalker(game.room, enemy, {
-    speed: ENEMY_TYPES.skeleton.speed,
-    deltaSeconds: frame.deltaSeconds,
+  stepWalker({
+    room: game.room,
+    enemy,
+    step: {
+      speed: ENEMY_TYPES.skeleton.speed,
+      deltaSeconds: frame.deltaSeconds,
+    },
   });
 };
 
@@ -39,7 +43,7 @@ const SKELETON_STEPS: Partial<Record<EnemyState, Behavior>> = {
   rise: riseFromGround,
 };
 
-export const updateSkeleton: Behavior = (game, enemy, frame) => {
+export const updateSkeleton: Behavior = ({ game, enemy, frame }) => {
   const step = SKELETON_STEPS[enemy.state] ?? walkTowardPlayer;
-  step(game, enemy, frame);
+  step({ game, enemy, frame });
 };

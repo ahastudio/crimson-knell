@@ -38,22 +38,22 @@
 
 ### 코드 참조
 
-- 공격 갱신: `src/domain/combat/attack.ts:144`
-- 공격 범위: `src/domain/combat/attack.ts:28`
-- 적 피해: `src/domain/combat/damageEnemy.ts:42`
-- 적 갱신: `src/domain/enemies/updateEnemy.ts:28`
-- 닿음: `src/domain/enemies/updateEnemy.ts:41`
-- 걷기: `src/domain/enemies/walker.ts:35`
-- 보스 행동: `src/domain/enemies/angel.ts:70`
-- 적 만들기: `src/domain/enemies/createEnemy.ts:37`
-- 끝 화면: `src/domain/game/scenes.ts:60`
+- 공격 갱신: `src/domain/combat/attack.ts:172`
+- 공격 범위: `src/domain/combat/attack.ts:31`
+- 적 피해: `src/domain/combat/damageEnemy.ts:63`
+- 적 갱신: `src/domain/enemies/updateEnemy.ts:30`
+- 닿음: `src/domain/enemies/updateEnemy.ts:51`
+- 걷기: `src/domain/enemies/walker.ts:43`
+- 보스 행동: `src/domain/enemies/angel.ts:99`
+- 적 만들기: `src/domain/enemies/createEnemy.ts:43`
+- 끝 화면: `src/domain/game/scenes.ts:71`
 
 ## Technical Decisions
 
 | Decision                                       | Rationale                                                                         |
 | ---------------------------------------------- | --------------------------------------------------------------------------------- |
 | 공격 입력을 버퍼에 담는다                      | 히트 스톱 중에 누른 공격도 끝나는 순간 나가게 한다.                               |
-| 맞힐 때의 손맛은 멈춤과 흔들림으로 준다        | 주인공을 움직이지 않아도 타격감이 난다.                                           |
+| 맞힌 느낌은 멈춤과 흔들림으로 전한다           | 주인공을 움직이지 않아도 타격감이 난다.                                           |
 | 적과 주인공이 만나는 규칙을 `game` 모듈에 둔다 | `enemies`와 `player` 모듈이 서로 모르게 해 한쪽을 고쳐도 다른 쪽이 깨지지 않는다. |
 | 막 일어나는 적에는 닿지 않는다                 | 땅에서 나오는 순간 피할 수 없이 다치는 일을 막는다.                               |
 | 보스 체력을 게임 상태에 둔다                   | 방에 들어갈 때마다 적을 새로 만들므로, 방 밖에 둬야 깎은 체력이 남는다.           |
@@ -90,4 +90,4 @@ Z 키 세 번으로 적이 쓰러진다.
 
 ### 방 밖에 남길 상태를 따로 둔다 (2026-11-28)
 
-방마다 새로 만드는 적과 게임 전체에 남는 기록을 나누면 방 이동 규칙이 단순해진다.
+방마다 새로 만드는 적과 게임 전체에서 남는 기록을 나누면 방 이동 규칙이 단순해진다.

@@ -4,7 +4,9 @@ import { createTestGame, standAt } from '../../../tests/fixtures/gameFixtures';
 import { createTestRenderer } from '../../../tests/fixtures/surfaceFixtures';
 import { ATTACK, TILE_SIZE } from '../../domain/shared/constants';
 import type { Attack, Game } from '../../domain/shared/types';
-import { bodyPushPixels, drawHero } from './drawHero';
+import { update } from '../../domain/shared/update';
+import { bodyPushPixels } from './bodyClip';
+import { drawHero } from './drawHero';
 
 const ACTIVE = (ATTACK.activeFromSeconds + ATTACK.activeUntilSeconds) / 2;
 const REACH = 12;
@@ -24,7 +26,7 @@ function attackOf(direction: Attack['direction']): Attack {
 
 function gameNextToWalls(): Game {
   const game = createTestGame();
-  standAt(game, BESIDE_LEFT_WALL.column, BESIDE_LEFT_WALL.row);
+  standAt({ game, column: BESIDE_LEFT_WALL.column, row: BESIDE_LEFT_WALL.row });
   return game;
 }
 
@@ -52,9 +54,9 @@ describe('bodyPushPixels', () => {
 });
 
 describe('drawHero', () => {
-  it('빈 칸으로 잘라 몸을 그리고 그림 상태를 되돌린다', () => {
+  it('빈 칸으로 잘라 몸을 그리고 이미지 상태를 되돌린다', () => {
     const renderer = createTestRenderer();
-    drawHero(renderer, gameNextToWalls(), { x: 0, y: 0 });
+    drawHero({ renderer, game: gameNextToWalls(), camera: { x: 0, y: 0 } });
     expect([
       vi.mocked(renderer.surface.clip).mock.calls.length,
       vi.mocked(renderer.surface.rect).mock.calls.length > 0,
@@ -66,7 +68,7 @@ describe('drawHero', () => {
     const renderer = createTestRenderer();
     const game = gameNextToWalls();
     game.player.facing = -1;
-    drawHero(renderer, game, { x: 0, y: 0 });
+    drawHero({ renderer, game, camera: { x: 0, y: 0 } });
     expect(vi.mocked(renderer.surface.scale).mock.calls).toEqual([[-1, 1]]);
   });
 
@@ -74,7 +76,7 @@ describe('drawHero', () => {
     const renderer = createTestRenderer();
     const game = gameNextToWalls();
     game.player.invincibleSeconds = BLINK;
-    drawHero(renderer, game, { x: 0, y: 0 });
+    drawHero({ renderer, game, camera: { x: 0, y: 0 } });
     expect(vi.mocked(renderer.surface.drawImage).mock.calls.length).toBe(0);
   });
 
@@ -82,8 +84,8 @@ describe('drawHero', () => {
     const arcs = (['down', 'side', 'side'] as const).map((direction, index) => {
       const renderer = createTestRenderer();
       const game = gameNextToWalls();
-      Object.assign(game.player, { attack: attackOf(direction), facing: index === 2 ? -1 : 1 });
-      drawHero(renderer, game, { x: 0, y: 0 });
+      update(game.player, { attack: attackOf(direction), facing: index === 2 ? -1 : 1 });
+      drawHero({ renderer, game, camera: { x: 0, y: 0 } });
       return vi.mocked(renderer.surface.ellipse).mock.calls.length;
     });
     expect(arcs).toEqual([1, 1, 1]);
@@ -93,7 +95,7 @@ describe('drawHero', () => {
     const renderer = createTestRenderer();
     const game = gameNextToWalls();
     game.player.attack = { ...attackOf('side'), elapsedSeconds: 0 };
-    drawHero(renderer, game, { x: 0, y: 0 });
+    drawHero({ renderer, game, camera: { x: 0, y: 0 } });
     expect(vi.mocked(renderer.surface.ellipse).mock.calls.length).toBe(0);
   });
 });

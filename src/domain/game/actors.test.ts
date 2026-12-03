@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addEnemy } from '../../../tests/fixtures/enemyFixtures';
 import { createTestGame } from '../../../tests/fixtures/gameFixtures';
-import { EFFECTS, PLAYER, SHOT, TILE_SIZE } from '../shared/constants';
+import { EFFECTS, GUARDIAN_TOUCH_DAMAGE, PLAYER, SHOT, TILE_SIZE } from '../shared/constants';
 import type { Enemy, Game, Shot } from '../shared/types';
 import { updateEffects, updateEnemies, updateShots } from './actors';
 
@@ -22,7 +22,7 @@ function shotAt(game: Game, overrides: Partial<Shot>): Shot {
 }
 
 function sliding(game: Game, overrides: Partial<Enemy>): Enemy {
-  return addEnemy(game, 'ghoul', { knockbackSeconds: 1, ...overrides });
+  return addEnemy({ game, kind: 'ghoul', overrides: { knockbackSeconds: 1, ...overrides } });
 }
 
 describe('updateEnemies', () => {
@@ -31,6 +31,13 @@ describe('updateEnemies', () => {
     const touching = sliding(game, { x: game.player.x, y: game.player.y });
     updateEnemies(game, DELTA);
     expect([touching.knockbackSeconds, game.player.hp]).toEqual([1 - DELTA, PLAYER.maxHp - 1]);
+  });
+
+  it('중간 보스에 닿으면 체력을 둘 잃는다', () => {
+    const game = createTestGame();
+    sliding(game, { x: game.player.x, y: game.player.y, isGuardian: true });
+    updateEnemies(game, DELTA);
+    expect(game.player.hp).toBe(PLAYER.maxHp - GUARDIAN_TOUCH_DAMAGE);
   });
 
   it('떨어진 적은 움직이기만 하고 쓰러진 적은 움직이지 않는다', () => {

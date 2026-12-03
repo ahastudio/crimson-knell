@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addEnemy } from '../../../tests/fixtures/enemyFixtures';
 import { createTestGame } from '../../../tests/fixtures/gameFixtures';
+import { update } from '../shared/update';
 import { facingToward, isWithin, relationToPlayer } from './relation';
 
 const OFFSET = 30;
@@ -9,8 +10,8 @@ const DISTANCE_FOUR = 40;
 describe('relation', () => {
   it('적 가운데에서 주인공 가운데까지의 차이와 거리를 잰다', () => {
     const game = createTestGame();
-    const enemy = addEnemy(game, 'ghoul');
-    Object.assign(enemy, {
+    const enemy = addEnemy({ game, kind: 'ghoul' });
+    update(enemy, {
       x: game.player.x - OFFSET + (game.player.width - enemy.width) / 2,
       y: game.player.y + DISTANCE_FOUR + (game.player.height - enemy.height) / 2,
     });

@@ -18,8 +18,8 @@ function frameOf(offsetX: number): EnemyFrame {
 
 function updatedSkeleton(overrides: Partial<Enemy>, offsetX: number): Enemy {
   const game = createTestGame();
-  const skeleton = addEnemy(game, 'skeleton', overrides);
-  updateSkeleton(game, skeleton, frameOf(offsetX));
+  const skeleton = addEnemy({ game, kind: 'skeleton', overrides });
+  updateSkeleton({ game, enemy: skeleton, frame: frameOf(offsetX) });
   return skeleton;
 }
 

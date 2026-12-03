@@ -10,7 +10,11 @@ const SECONDS = 1;
 const FAR = 50;
 
 function turned(overrides: Partial<Enemy>, offsetX: number): Enemy {
-  const enemy = addEnemy(createTestGame(), 'ghoul', { facing: -1, ...overrides });
+  const enemy = addEnemy({
+    game: createTestGame(),
+    kind: 'ghoul',
+    overrides: { facing: -1, ...overrides },
+  });
   turnTowardEvery(enemy, { offsetX, everySeconds: SECONDS });
   return enemy;
 }
@@ -34,15 +38,19 @@ describe('정해진 간격으로 돌기', () => {
 
 describe('바로 바라보기', () => {
   it('아주 가까우면 그대로 두고 멀면 그쪽을 본다', () => {
-    const near = addEnemy(createTestGame(), 'wizard', { facing: -1 });
-    const far = addEnemy(createTestGame(), 'wizard', { facing: -1 });
+    const near = addEnemy({ game: createTestGame(), kind: 'wizard', overrides: { facing: -1 } });
+    const far = addEnemy({ game: createTestGame(), kind: 'wizard', overrides: { facing: -1 } });
     faceToward(near, ENEMY_BEHAVIOR.facingDeadZonePixels);
     faceToward(far, FAR);
     expect([near.facing, far.facing]).toEqual([-1, 1]);
   });
 
   it('상태를 바꾸면 상태 시간이 처음부터다', () => {
-    const enemy = addEnemy(createTestGame(), 'wizard', { stateSeconds: SECONDS });
+    const enemy = addEnemy({
+      game: createTestGame(),
+      kind: 'wizard',
+      overrides: { stateSeconds: SECONDS },
+    });
     changeState(enemy, 'cast');
     expect([enemy.state, enemy.stateSeconds]).toEqual(['cast', 0]);
   });

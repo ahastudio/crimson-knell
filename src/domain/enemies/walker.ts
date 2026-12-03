@@ -1,8 +1,8 @@
-import { ENEMY_BEHAVIOR } from '../shared/constants';
+import { ENEMY_BEHAVIOR, GUARDIAN_SPEED_FACTOR } from '../shared/constants';
 import type { Enemy, Room } from '../shared/types';
 import { isFloorAt, isSolidAt } from '../world/cells';
 
-function canStepTo(room: Room, enemy: Enemy, edgeX: number): boolean {
+function canStepTo({ room, enemy, edgeX }: { room: Room; enemy: Enemy; edgeX: number }): boolean {
   const hasWall = isSolidAt(room, { x: edgeX, y: enemy.y + enemy.height / 2 });
   const hasFloor = isFloorAt(room, {
     x: edgeX,
@@ -11,16 +11,24 @@ function canStepTo(room: Room, enemy: Enemy, edgeX: number): boolean {
   return !hasWall && hasFloor;
 }
 
-function slideBack(room: Room, enemy: Enemy, deltaSeconds: number): void {
+function slideBack({
+  room,
+  enemy,
+  deltaSeconds,
+}: {
+  room: Room;
+  enemy: Enemy;
+  deltaSeconds: number;
+}): void {
   enemy.knockbackSeconds -= deltaSeconds;
   const nextX = enemy.x + enemy.knockbackSpeed * deltaSeconds;
   const edgeX = enemy.knockbackSpeed > 0 ? nextX + enemy.width : nextX;
-  enemy.x = canStepTo(room, enemy, edgeX) ? nextX : enemy.x;
+  enemy.x = canStepTo({ room, enemy, edgeX }) ? nextX : enemy.x;
 }
 
-function walk(room: Room, enemy: Enemy, distance: number): void {
+function walk({ room, enemy, distance }: { room: Room; enemy: Enemy; distance: number }): void {
   const edgeX = enemy.facing > 0 ? enemy.x + enemy.width + 1 : enemy.x - 1;
-  if (!canStepTo(room, enemy, edgeX)) {
+  if (!canStepTo({ room, enemy, edgeX })) {
     enemy.facing = enemy.facing > 0 ? -1 : 1;
     return;
   }
@@ -32,10 +40,19 @@ interface WalkStep {
   deltaSeconds: number;
 }
 
-export function stepWalker(room: Room, enemy: Enemy, step: WalkStep): void {
+export function stepWalker({
+  room,
+  enemy,
+  step,
+}: {
+  room: Room;
+  enemy: Enemy;
+  step: WalkStep;
+}): void {
   if (enemy.knockbackSeconds > 0) {
-    slideBack(room, enemy, step.deltaSeconds);
+    slideBack({ room, enemy, deltaSeconds: step.deltaSeconds });
     return;
   }
-  walk(room, enemy, step.speed * step.deltaSeconds);
+  const factor = enemy.isGuardian ? GUARDIAN_SPEED_FACTOR : 1;
+  walk({ room, enemy, distance: step.speed * factor * step.deltaSeconds });
 }

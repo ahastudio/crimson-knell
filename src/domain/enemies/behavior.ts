@@ -1,4 +1,5 @@
 import type { Enemy, EnemyState, Game } from '../shared/types';
+import { update } from '../shared/update';
 import type { Relation } from './relation';
 
 export interface EnemyFrame {
@@ -6,9 +7,17 @@ export interface EnemyFrame {
   relation: Relation;
 }
 
-export type Behavior = (game: Game, enemy: Enemy, frame: EnemyFrame) => void;
+interface BehaviorInput {
+  game: Game;
+  enemy: Enemy;
+  frame: EnemyFrame;
+}
+
+export type Behavior = (input: BehaviorInput) => void;
 
 export function changeState(enemy: Enemy, state: EnemyState): void {
-  enemy.state = state;
-  enemy.stateSeconds = 0;
+  update(enemy, {
+    state: state,
+    stateSeconds: 0,
+  });
 }

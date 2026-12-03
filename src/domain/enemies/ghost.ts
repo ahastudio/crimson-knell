@@ -29,7 +29,7 @@ function drift(enemy: Enemy, frame: EnemyFrame): void {
   }
 }
 
-export const updateGhost: Behavior = (_game, enemy, frame) => {
+export const updateGhost: Behavior = ({ enemy, frame }) => {
   drift(enemy, frame);
   enemy.y =
     enemy.homeY +

@@ -33,14 +33,14 @@ function fireOnce(game: Game, enemy: Enemy): void {
   }
 }
 
-const continueCast: Behavior = (game, enemy) => {
+const continueCast: Behavior = ({ game, enemy }) => {
   fireOnce(game, enemy);
   if (enemy.stateSeconds > SHOT.castDurationSeconds) {
     changeState(enemy, 'idle');
   }
 };
 
-const waitToCast: Behavior = (_game, enemy, frame) => {
+const waitToCast: Behavior = ({ enemy, frame }) => {
   const isRested = enemy.stateSeconds > SHOT.castIntervalSeconds;
   if (isRested && isWithin(frame.relation.toPlayer, CAST_RANGE)) {
     changeState(enemy, 'cast');
@@ -48,8 +48,8 @@ const waitToCast: Behavior = (_game, enemy, frame) => {
   }
 };
 
-export const updateWizard: Behavior = (game, enemy, frame) => {
+export const updateWizard: Behavior = ({ game, enemy, frame }) => {
   faceToward(enemy, frame.relation.toPlayer.x);
   const step = enemy.state === 'cast' ? continueCast : waitToCast;
-  step(game, enemy, frame);
+  step({ game, enemy, frame });
 };

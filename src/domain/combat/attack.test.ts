@@ -4,6 +4,7 @@ import { createTestGame, standAt } from '../../../tests/fixtures/gameFixtures';
 import { createInput, pressKey } from '../input/input';
 import { ATTACK, ENEMY_TYPES, TILE_SIZE } from '../shared/constants';
 import type { Attack, Enemy, EnemyKind, Game, Input, Player } from '../shared/types';
+import { update } from '../shared/update';
 import { attackBox, updateAttack } from './attack';
 
 const ACTIVE_SECONDS = (ATTACK.activeFromSeconds + ATTACK.activeUntilSeconds) / 2;
@@ -24,22 +25,34 @@ function attackOf(direction: Attack['direction'], elapsedSeconds = ACTIVE_SECOND
 
 function readyGame(playerChanges: Partial<Player> = {}): Game {
   const game = createTestGame();
-  standAt(game, START_COLUMN, START_ROW);
-  Object.assign(game.player, { attackBufferSeconds: ATTACK.cooldownSeconds, ...playerChanges });
+  standAt({ game, column: START_COLUMN, row: START_ROW });
+  update(game.player, { attackBufferSeconds: ATTACK.cooldownSeconds, ...playerChanges });
   return game;
 }
 
 function swingAt(game: Game, attack: Attack): Game {
-  Object.assign(game.player, { attackBufferSeconds: 0, attack });
-  updateAttack(game, createInput(), 0);
+  update(game.player, { attackBufferSeconds: 0, attack });
+  updateAttack({ game, input: createInput(), deltaSeconds: 0 });
   return game;
 }
 
-function enemyAhead(game: Game, kind: EnemyKind, changes: Partial<Enemy> = {}): Enemy {
-  return addEnemy(game, kind, {
-    x: game.player.x + game.player.width,
-    y: game.player.y,
-    ...changes,
+function enemyAhead({
+  game,
+  kind,
+  changes = {},
+}: {
+  game: Game;
+  kind: EnemyKind;
+  changes?: Partial<Enemy>;
+}): Enemy {
+  return addEnemy({
+    game,
+    kind,
+    overrides: {
+      x: game.player.x + game.player.width,
+      y: game.player.y,
+      ...changes,
+    },
   });
 }
 
@@ -66,7 +79,7 @@ describe('attackBox', () => {
 describe('공격 시작', () => {
   it('땅에서 Z를 누르면 옆 공격을 시작하고 쿨다운을 건다', () => {
     const game = readyGame();
-    updateAttack(game, inputWith([]), 0);
+    updateAttack({ game, input: inputWith([]), deltaSeconds: 0 });
     expect([game.player.attack?.direction, game.player.attackCooldownSeconds]).toEqual([
       'side',
       ATTACK.cooldownSeconds,
@@ -75,19 +88,19 @@ describe('공격 시작', () => {
 
   it('공중에서 아래 키를 누른 채 공격하면 아래 베기다', () => {
     const game = readyGame({ isOnGround: false });
-    updateAttack(game, inputWith(['ArrowDown']), 0);
+    updateAttack({ game, input: inputWith(['ArrowDown']), deltaSeconds: 0 });
     expect(game.player.attack?.direction).toBe('down');
   });
 
   it('다친 동안에는 공격하지 않는다', () => {
     const game = readyGame({ hurtSeconds: 1 });
-    updateAttack(game, inputWith([]), 0);
+    updateAttack({ game, input: inputWith([]), deltaSeconds: 0 });
     expect(game.player.attack).toBeNull();
   });
 
   it('쿨다운 중에는 공격하지 않는다', () => {
     const game = readyGame({ attackCooldownSeconds: 1 });
-    updateAttack(game, inputWith([]), 0);
+    updateAttack({ game, input: inputWith([]), deltaSeconds: 0 });
     expect(game.player.attack).toBeNull();
   });
 });
@@ -95,7 +108,7 @@ describe('공격 시작', () => {
 describe('적 맞히기', () => {
   it('맞는 구간에서 앞의 적을 한 번만 맞힌다', () => {
     const game = readyGame();
-    const enemy = enemyAhead(game, 'ghoul');
+    const enemy = enemyAhead({ game, kind: 'ghoul' });
     const attack = attackOf('side');
     swingAt(swingAt(game, attack), attack);
     expect(enemy.hp).toBe(ENEMY_TYPES.ghoul.hp - 1);
@@ -103,22 +116,22 @@ describe('적 맞히기', () => {
 
   it('맞는 구간 전에는 맞히지 않는다', () => {
     const game = readyGame();
-    const enemy = enemyAhead(game, 'ghoul');
+    const enemy = enemyAhead({ game, kind: 'ghoul' });
     swingAt(game, attackOf('side', 0));
     expect(enemy.hp).toBe(ENEMY_TYPES.ghoul.hp);
   });
 
   it('땅속에 숨은 적과 쓰러진 적은 맞히지 않는다', () => {
     const game = readyGame();
-    const hidden = enemyAhead(game, 'skeleton');
-    const dead = enemyAhead(game, 'ghoul', { isDead: true });
+    const hidden = enemyAhead({ game, kind: 'skeleton' });
+    const dead = enemyAhead({ game, kind: 'ghoul', changes: { isDead: true } });
     swingAt(game, attackOf('side'));
     expect([hidden.hp, dead.hp]).toEqual([ENEMY_TYPES.skeleton.hp, ENEMY_TYPES.ghoul.hp]);
   });
 
   it('옆 공격으로 적을 맞혀도 주인공의 속도는 그대로다', () => {
     const game = readyGame();
-    enemyAhead(game, 'ghoul');
+    enemyAhead({ game, kind: 'ghoul' });
     swingAt(game, attackOf('side'));
     expect([game.player.velocityX, game.player.velocityY]).toEqual([0, 0]);
   });
@@ -150,7 +163,11 @@ describe('공격 끝과 불덩이', () => {
 describe('아래 베기', () => {
   it('적을 맞히면 위로 튀어 오르고 이단 점프를 다시 쓸 수 있다', () => {
     const game = readyGame();
-    addEnemy(game, 'ghoul', { x: game.player.x, y: game.player.y + game.player.height });
+    addEnemy({
+      game,
+      kind: 'ghoul',
+      overrides: { x: game.player.x, y: game.player.y + game.player.height },
+    });
     const attack = attackOf('down');
     swingAt(game, attack);
     expect([game.player.velocityY, game.player.jumpCount, attack.hasBounced]).toEqual([
@@ -162,9 +179,13 @@ describe('아래 베기', () => {
 
   it('왼쪽의 적을 맞히면 적은 왼쪽으로 밀려난다', () => {
     const game = readyGame();
-    const enemy = addEnemy(game, 'ghoul', {
-      x: game.player.x - TILE_SIZE,
-      y: game.player.y + game.player.height,
+    const enemy = addEnemy({
+      game,
+      kind: 'ghoul',
+      overrides: {
+        x: game.player.x - TILE_SIZE,
+        y: game.player.y + game.player.height,
+      },
     });
     swingAt(game, attackOf('down'));
     expect(enemy.knockbackSpeed).toBe(-ATTACK.enemyKnockbackSpeed);
@@ -183,7 +204,7 @@ describe('부서지는 벽 치기', () => {
 
   it('한 번의 공격은 벽을 한 번만 친다', () => {
     const game = createTestGame([WALL_ROOM]);
-    standAt(game, 2, 1);
+    standAt({ game, column: 2, row: 1 });
     const attack = attackOf('side');
     swingAt(swingAt(game, attack), attack);
     expect(game.room.wallHp).toBe(2);
