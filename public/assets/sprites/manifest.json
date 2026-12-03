@@ -83,5 +83,10 @@
     "frameWidth": 81,
     "frameHeight": 66,
     "frameCount": 9
+  },
+  "enemies/spider-walk": {
+    "frameWidth": 32,
+    "frameHeight": 21,
+    "frameCount": 4
   }
 }
