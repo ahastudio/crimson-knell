@@ -32,7 +32,7 @@ async function loadedStore(): Promise<{
 }
 
 describe('createPictureStore', () => {
-  it('게임 그림을 모두 받아 그리기 도구에 넣고 받은 수를 센다', async () => {
+  it('게임 이미지를 모두 받아 그리기 도구에 넣고 받은 수를 센다', async () => {
     fakeBrowser();
     const { renderer, progress } = await loadedStore();
     expect([renderer.pictures.size, progress]).toEqual([
@@ -41,7 +41,7 @@ describe('createPictureStore', () => {
     ]);
   });
 
-  it('첫 읽기에 실패한 그림은 잠깐 기다렸다가 다시 받는다', async () => {
+  it('첫 읽기에 실패한 이미지는 잠깐 기다렸다가 다시 받는다', async () => {
     fakeBrowser();
     failFirstImageLoad();
     const { renderer } = await loadedStore();

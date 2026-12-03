@@ -39,19 +39,32 @@ export interface BrowserScreen extends GameScreen {
   renderer: Renderer;
   fit: () => View;
   onStart: (handler: () => void) => void;
+  onNewGame: (handler: () => void) => void;
 }
 
 function showHtml(parts: ScreenParts, game: Game): void {
   const developerText = parts.setting.isDevelopment
-    ? describeDeveloperInformation(game, parts.stats, {
-        layout: parts.layout,
-        pixelRatio: parts.setting.window.devicePixelRatio,
+    ? describeDeveloperInformation({
+        game,
+        stats: parts.stats,
+        screen: {
+          layout: parts.layout,
+          pixelRatio: parts.setting.window.devicePixelRatio,
+        },
       })
     : '';
   updateUserInterface(parts.ui, { game, progress: parts.setting.progress, developerText });
 }
 
-function showGame(parts: ScreenParts, game: Game, frame: FrameReport): void {
+function showGame({
+  parts,
+  game,
+  frame,
+}: {
+  parts: ScreenParts;
+  game: Game;
+  frame: FrameReport;
+}): void {
   const drawStart = parts.setting.now();
   drawFrame(parts.renderer, game);
   recordFrame(parts.stats, { ...frame, drawMilliseconds: parts.setting.now() - drawStart });
@@ -82,8 +95,9 @@ export function createGameScreen(setting: ScreenSetting): BrowserScreen {
   const parts = findParts(setting);
   return {
     renderer: parts.renderer,
-    show: (game, frame) => showGame(parts, game, frame),
+    show: (game, frame) => showGame({ parts, game, frame }),
     fit: () => fitCanvas(parts),
     onStart: (handler) => parts.ui['start-button'].addEventListener('click', handler),
+    onNewGame: (handler) => parts.ui['new-game-button'].addEventListener('click', handler),
   };
 }

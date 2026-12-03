@@ -61,6 +61,14 @@ describe('createGameScreen', () => {
     expect(handler).toHaveBeenCalledOnce();
   });
 
+  it('새로 시작 버튼을 누르면 알린다', () => {
+    const screen = screenOnPage();
+    const handler = vi.fn();
+    screen.onNewGame(handler);
+    document.getElementById('new-game-button')?.click();
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('게임 화면 캔버스가 없으면 알려 준다', () => {
     fakeBrowser();
     document.getElementById('screen')?.remove();

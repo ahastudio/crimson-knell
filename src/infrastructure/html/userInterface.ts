@@ -8,8 +8,10 @@ const ELEMENT_IDS = [
   'loading-screen',
   'loading-count',
   'loading-fill',
+  'loading-error',
   'title-screen',
   'start-button',
+  'new-game-button',
   'message-layer',
   'message',
   'help-panel',
@@ -72,6 +74,7 @@ function updateLoading(ui: UserInterface, state: ScreenState): void {
   const { loaded, total } = state.progress;
   showOnly(ui, { 'loading-screen': state.game.scene === 'loading' });
   setText({ ui, id: 'loading-count', text: `${String(loaded)}/${String(total)}` });
+  showOnly(ui, { 'loading-error': state.game.hasLoadFailed });
   ui['loading-fill'].style.width = `${String(total > 0 ? (PERCENT * loaded) / total : 0)}%`;
 }
 
@@ -124,11 +127,15 @@ function updateTouchControls(ui: UserInterface, game: Game): void {
   });
 }
 
+function startLabel(game: Game): string {
+  return game.checkpoint === null ? '시작 (Z 또는 Enter)' : '이어하기 (Z 또는 Enter)';
 }
 
 function updateSceneLayers(ui: UserInterface, game: Game): void {
+  setText({ ui, id: 'start-button', text: startLabel(game) });
   showOnly(ui, {
     'title-screen': game.scene === 'title',
+    'new-game-button': game.scene === 'title' && game.checkpoint !== null,
     'game-over-screen': game.scene === 'gameover',
     'game-over-prompt': game.sceneSeconds > GAME_OVER_PROMPT_SECONDS,
   });

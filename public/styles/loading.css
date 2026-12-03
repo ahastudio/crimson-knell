@@ -17,3 +17,8 @@
   background: var(--ink);
   transition: width 0.15s linear;
 }
+.loading-error {
+  font-size: clamp(13px, 2vh, 20px);
+  color: var(--ink);
+  margin: 0 0 1.2vh;
+}

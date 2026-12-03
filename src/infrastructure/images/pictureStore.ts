@@ -8,7 +8,7 @@ export function createLoadingProgress(): LoadingProgress {
 }
 
 /**
- * 게임 그림을 받아 그리기 도구에 넣는 AssetStore Adapter다.
+ * 게임 이미지를 받아 그리기 도구에 넣는 AssetStore Adapter다.
  */
 export function createPictureStore(
   document: Document,
@@ -21,7 +21,11 @@ export function createPictureStore(
   };
   return {
     loadAll: async () => {
-      target.renderer.pictures = await loadPictures(PICTURE_NAMES, source, target.progress);
+      target.renderer.pictures = await loadPictures({
+        names: PICTURE_NAMES,
+        source,
+        progress: target.progress,
+      });
     },
   };
 }

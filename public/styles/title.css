@@ -38,6 +38,25 @@
   border-color: var(--ink);
   outline: none;
 }
+.new-game-button {
+  pointer-events: auto;
+  position: fixed;
+  bottom: 3vh;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 600 clamp(12px, 1.8vh, 16px) var(--ui-font);
+  color: var(--ink);
+  background: rgba(10, 6, 24, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.5em 1.2em;
+  cursor: pointer;
+}
+.new-game-button:hover,
+.new-game-button:focus-visible {
+  border-color: var(--ink);
+  outline: none;
+}
 @keyframes breathe {
   50% {
     transform: scale(1.05);

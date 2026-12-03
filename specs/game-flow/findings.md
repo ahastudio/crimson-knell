@@ -34,11 +34,11 @@
 
 ### 코드 참조
 
-- 불러오기: `src/application/loadGame.ts:5`
+- 불러오기: `src/application/loadGame.ts:14`
 - 시작: `src/application/startPlay.ts:4`
-- asset loading: `src/infrastructure/images/images.ts:66`
-- overlay: `src/infrastructure/html/userInterface.ts:98`
-- 플레이 갱신: `src/domain/game/updatePlay.ts:76`
+- asset loading: `src/infrastructure/images/images.ts:74`
+- overlay: `src/infrastructure/html/userInterface.ts:144`
+- 플레이 갱신: `src/domain/game/updatePlay.ts:192`
 - 키 배치: `src/domain/input/keyBindings.ts:3`
 
 ## Technical Decisions

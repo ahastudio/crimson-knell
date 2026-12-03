@@ -11,13 +11,13 @@ function sourceWith(loadPicture: PictureSource['loadPicture']): PictureSource {
 }
 
 describe('loadPictures', () => {
-  it('모든 그림을 받아 이름으로 담고 받은 수를 센다', async () => {
+  it('모든 이미지를 받아 이름으로 담고 받은 수를 센다', async () => {
     const progress = { loaded: 0, total: NAMES.length };
-    const pictures = await loadPictures(
-      NAMES,
-      sourceWith(() => Promise.resolve(createFakePicture())),
+    const pictures = await loadPictures({
+      names: NAMES,
+      source: sourceWith(() => Promise.resolve(createFakePicture())),
       progress,
-    );
+    });
     expect([pictures.size, progress.loaded]).toEqual([NAMES.length, NAMES.length]);
   });
 
@@ -26,31 +26,39 @@ describe('loadPictures', () => {
       .fn<PictureSource['loadPicture']>()
       .mockRejectedValueOnce(new Error('끊김'))
       .mockResolvedValue(createFakePicture());
-    await loadPictures(['가'], sourceWith(loadPicture), { loaded: 0, total: 1 });
+    await loadPictures({
+      names: ['가'],
+      source: sourceWith(loadPicture),
+      progress: { loaded: 0, total: 1 },
+    });
     expect(loadPicture.mock.calls.map((call) => call[0])).toEqual(['가.png', '가.png?retry=2']);
   });
 
   it('네 번 모두 실패하면 알려 준다', async () => {
     const loadPicture = vi.fn<PictureSource['loadPicture']>().mockRejectedValue(new Error('끊김'));
     await expect(
-      loadPictures(['가'], sourceWith(loadPicture), { loaded: 0, total: 1 }),
-    ).rejects.toThrow('그림을 받지 못했다: 가.png');
+      loadPictures({
+        names: ['가'],
+        source: sourceWith(loadPicture),
+        progress: { loaded: 0, total: 1 },
+      }),
+    ).rejects.toThrow('이미지를 받지 못했다: 가.png');
     expect(loadPicture).toHaveBeenCalledTimes(MAX_ATTEMPTS);
   });
 });
 
 describe('loadImage', () => {
-  it('그림이 읽히면 그 그림을 돌려준다', async () => {
+  it('이미지가 읽히면 그 이미지를 돌려준다', async () => {
     const image = document.createElement('img');
-    const loading = loadImage('그림.png', () => image);
+    const loading = loadImage('이미지.png', () => image);
     image.dispatchEvent(new Event('load'));
     await expect(loading).resolves.toBe(image);
   });
 
-  it('그림을 읽지 못하면 알려 준다', async () => {
+  it('이미지를 읽지 못하면 알려 준다', async () => {
     const image = document.createElement('img');
-    const loading = loadImage('그림.png', () => image);
+    const loading = loadImage('이미지.png', () => image);
     image.dispatchEvent(new Event('error'));
-    await expect(loading).rejects.toThrow('그림을 읽지 못했다: 그림.png');
+    await expect(loading).rejects.toThrow('이미지를 읽지 못했다: 이미지.png');
   });
 });

@@ -75,3 +75,30 @@ describe('화면 크기', () => {
     expect(app.game.view).toEqual(WIDER_VIEW);
   });
 });
+
+describe('저장', () => {
+  it('준비되면 저장해 둔 것을 되살리고 쉼터에서 쉬면 프레임 끝에 저장한다', async () => {
+    const platform = createFakePlatform();
+    const app = startGame(platform);
+    await app.loaded;
+    app.game.checkpoint = { room: app.game.startRoom, placement: app.game.startPlacement };
+    runFrame(app, STEP_MILLISECONDS);
+    expect(platform.recorded.writes.length).toBe(1);
+  });
+
+  it('새로 시작을 누르면 저장을 지우고 새 게임으로 처음 방에서 플레이한다', async () => {
+    const platform = createFakePlatform();
+    const app = startGame(platform);
+    await app.loaded;
+    const oldGame = app.game;
+    app.game.checkpoint = { room: app.game.startRoom, placement: app.game.startPlacement };
+    runFrame(app, STEP_MILLISECONDS);
+    callAll(platform.recorded.newGameHandlers);
+    expect([
+      platform.recorded.stored,
+      app.game === oldGame,
+      app.game.scene,
+      app.game.room === app.game.startRoom,
+    ]).toEqual([null, false, 'play', true]);
+  });
+});
