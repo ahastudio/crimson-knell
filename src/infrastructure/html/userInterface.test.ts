@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import PAGE from '../../../index.html?raw';
 import { createTestGame } from '../../../tests/fixtures/gameFixtures';
 import type { Game } from '../../domain/shared/types';
+import { update } from '../../domain/shared/update';
 import { findUserInterface, type UserInterface, updateUserInterface } from './userInterface';
 
 const LOADED = 3;
@@ -13,7 +14,21 @@ function isShown(ui: UserInterface, id: keyof UserInterface): boolean {
 }
 
 function gameWith(changes: Partial<Game>): Game {
-  return Object.assign(createTestGame(), changes);
+  const game = createTestGame();
+  update(game, changes);
+  return game;
+}
+
+function collection({
+  relics = 0,
+  total = 0,
+  fragments = 0,
+}: {
+  relics?: number;
+  total?: number;
+  fragments?: number;
+}): Game['collection'] {
+  return { relicCount: relics, totalRelics: total, healthFragments: fragments };
 }
 
 function render(game: Game): UserInterface {
@@ -66,7 +81,7 @@ describe('HTML overlay', () => {
     const title = createTestGame();
     title.scene = 'title';
     const over = createTestGame();
-    Object.assign(over, { scene: 'gameover', sceneSeconds: 1 });
+    update(over, { scene: 'gameover', sceneSeconds: 1 });
     expect([
       isShown(render(title), 'title-screen'),
       isShown(render(over), 'game-over-screen'),
@@ -87,7 +102,7 @@ describe('HTML overlay', () => {
     ]).toEqual(['묘지 입구', true, true, true, false]);
   });
 
-  it('받을 그림이 없으면 진행 막대는 0이다', () => {
+  it('받을 이미지가 없으면 진행 막대는 0이다', () => {
     const ui = findUserInterface(document);
     updateUserInterface(ui, {
       game: createTestGame(),

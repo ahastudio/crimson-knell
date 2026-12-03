@@ -50,6 +50,7 @@
       <p class="tagline">붉은 달이 뜬 밤, 종소리에 죽은 이들이 일어난다</p>
       <button id="start-button" class="start-button" type="button">시작 (Z 또는 Enter)</button>
     </section>
+    <div id="collection-status" class="collection-status" aria-live="off" hidden></div>
     <section id="message-layer" class="layer message-layer" aria-live="polite" hidden>
       <p id="message" class="message"></p>
     </section>
@@ -88,6 +89,7 @@
     <section id="ending-screen" class="layer shade" hidden>
       <h2 class="screen-heading">붉은 달이 졌습니다</h2>
       <div class="screen-actions">
+      <p id="ending-collection" class="screen-prompt"></p>
         <p class="screen-prompt">Z 또는 Enter: 타이틀로</p>
         <button id="ending-button" class="screen-button" type="button">타이틀로</button>
       </div>

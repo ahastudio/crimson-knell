@@ -1,3 +1,6 @@
+import { collectionPercent } from '../../domain/game/collectionRate';
+import { SEAL_KINDS } from '../../domain/shared/cellKinds';
+import { HEALTH_FRAGMENTS_PER_HEART } from '../../domain/shared/constants';
 import type { Game } from '../../domain/shared/types';
 import type { LoadingProgress } from '../images/images';
 
@@ -13,12 +16,15 @@ const ELEMENT_IDS = [
   'game-over-screen',
   'game-over-prompt',
   'ending-screen',
+  'collection-status',
+  'ending-collection',
   'touch-controls',
   'touch-dash',
   'developer-information',
 ] as const;
 
 const GAME_OVER_PROMPT_SECONDS = 0.8;
+const ABILITY_TOTAL = 3;
 const PERCENT = 100;
 
 type ElementId = (typeof ELEMENT_IDS)[number];
@@ -74,12 +80,30 @@ function isMessageShown(game: Game): boolean {
   return game.message.remainingSeconds > 0 && !isCovered;
 }
 
+function sealText(game: Game): string {
+  return game.seals.size > 0 ? `봉인 ${String(game.seals.size)}/${String(SEAL_KINDS.length)}` : '';
 }
 
+function abilityText(game: Game): string {
+  const count = [
+    game.abilities.hasDoubleJump,
+    game.abilities.hasDash,
+    game.abilities.hasWallJump,
+  ].filter(Boolean).length;
+  return count > 0 ? `능력 ${String(count)}/${String(ABILITY_TOTAL)}` : '';
 }
 
+function collectionText(game: Game): string {
+  const fragments = game.collection.healthFragments % HEALTH_FRAGMENTS_PER_HEART;
+  const relics = `${String(game.collection.relicCount)}/${String(game.collection.totalRelics)} (${String(collectionPercent(game))}%)`;
+  const base = `유물 ${relics} · 생명 조각 ${String(fragments)}/${String(HEALTH_FRAGMENTS_PER_HEART)}`;
+  return [base, sealText(game), abilityText(game)].filter((part) => part !== '').join(' · ');
 }
 
+function updateCollection(ui: UserInterface, game: Game): void {
+  showOnly(ui, { 'collection-status': game.scene === 'play' && !game.isWon });
+  setText({ ui, id: 'collection-status', text: collectionText(game) });
+  setText({ ui, id: 'ending-collection', text: game.isWon ? collectionText(game) : '' });
 }
 
 function updatePlayLayers(ui: UserInterface, game: Game): void {
@@ -90,6 +114,7 @@ function updatePlayLayers(ui: UserInterface, game: Game): void {
     'ending-screen': isPlaying && game.isWon,
   });
   setText({ ui, id: 'message', text: game.message.text });
+  updateCollection(ui, game);
 }
 
 function updateTouchControls(ui: UserInterface, game: Game): void {

@@ -11,3 +11,20 @@
   padding: 0.55em 1.2em;
   max-width: 80vw;
 }
+.collection-status {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.25em 0.9em;
+  font-size: clamp(12px, 2vh, 18px);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.collection-status[hidden] {
+  display: none;
+}
