@@ -1,6 +1,7 @@
 import { isPressed } from '../input/input';
 import { say } from '../shared/messages';
 import type { Game, Input } from '../shared/types';
+import { update } from '../shared/update';
 import { snapCamera } from './camera';
 import { enterRoom, respawn } from './enterRoom';
 
@@ -10,8 +11,10 @@ const GAME_OVER_WAIT_SECONDS = 0.8;
 const ENDING_WAIT_SECONDS = 0.5;
 
 function changeScene(game: Game, scene: Game['scene']): void {
-  game.scene = scene;
-  game.sceneSeconds = 0;
+  update(game, {
+    scene: scene,
+    sceneSeconds: 0,
+  });
 }
 
 export function showTitle(game: Game): void {
@@ -23,18 +26,26 @@ export function beginPlay(game: Game): void {
   respawn(game);
   game.player.invincibleSeconds = 0;
   snapCamera(game);
-  say(game.message, '붉은 달이 뜬 밤, 종소리에 죽은 이들이 일어납니다.', {
-    seconds: STORY_SECONDS,
+  say({
+    message: game.message,
+    text: '붉은 달이 뜬 밤, 종소리에 죽은 이들이 일어납니다.',
+    options: {
+      seconds: STORY_SECONDS,
+    },
   });
   beginPlayScene(game);
 }
 
 function beginPlayScene(game: Game): void {
   changeScene(game, 'play');
-  game.fadeLevel = 1;
-  say(game.message, '← → 이동   X 점프   Z 공격   Space 도움말', {
-    seconds: CONTROLS_SECONDS,
-    isQueued: true,
+  game.screenEffects.fadeLevel = 1;
+  say({
+    message: game.message,
+    text: '← → 이동   X 점프   Z 공격   Space 도움말',
+    options: {
+      seconds: CONTROLS_SECONDS,
+      isQueued: true,
+    },
   });
 }
 
@@ -48,8 +59,8 @@ export function updateGameOver(game: Game, input: Input): void {
   if (game.sceneSeconds > GAME_OVER_WAIT_SECONDS && isPressed(input, 'start')) {
     respawn(game);
     changeScene(game, 'play');
-    game.fadeLevel = 1;
-    say(game.message, '묘지 입구에서 다시 시작합니다.');
+    game.screenEffects.fadeLevel = 1;
+    say({ message: game.message, text: '묘지 입구에서 다시 시작합니다.' });
   }
 }
 
@@ -58,6 +69,8 @@ export function isReadyToLeaveEnding(game: Game, input: Input): boolean {
 }
 
 export function showEnding(game: Game): void {
-  game.isWon = true;
-  game.sceneSeconds = 0;
+  update(game, {
+    isWon: true,
+    sceneSeconds: 0,
+  });
 }

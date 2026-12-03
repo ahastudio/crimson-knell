@@ -1,20 +1,9 @@
-import { EFFECTS, PLAYER, SPIKE_CELL } from '../shared/constants';
-import { say } from '../shared/messages';
+import { SPIKE_CELL } from '../shared/cellKinds';
+import { PLAYER } from '../shared/constants';
 import type { Box, Game, Player } from '../shared/types';
 import { hasCellInBox } from '../world/cellsInBox';
+import { announceStatue } from './announceStatue';
 import { hurtPlayer } from './hurtPlayer';
-
-const SHRINE_MESSAGE_SECONDS = 4;
-
-function spikeMarginBox(player: Player): Box {
-  const margin = PLAYER.safeSpikeMarginPixels;
-  return {
-    x: player.x - margin,
-    y: player.y + player.height - PLAYER.spikeInsetPixels,
-    width: player.width + margin * 2,
-    height: PLAYER.spikeInsetPixels * 2,
-  };
-}
 
 function spikeTouchBox(player: Player): Box {
   const inset = PLAYER.spikeInsetPixels;
@@ -26,52 +15,42 @@ function spikeTouchBox(player: Player): Box {
   };
 }
 
-export function rememberSafeGround(game: Game): void {
-  const player = game.player;
-  const isNearSpikes = hasCellInBox(game.room, spikeMarginBox(player), SPIKE_CELL);
-  if (player.isOnGround && !isNearSpikes) {
-    player.safePosition = { x: player.x, y: player.y };
-  }
-}
-
-function returnToSafeGround(game: Game, hpBefore: number): void {
-  const { player } = game;
-  if (player.hp > 0 && player.hp < hpBefore && player.safePosition !== null) {
-    Object.assign(player, { ...player.safePosition, velocityX: 0, velocityY: 0, hurtSeconds: 0 });
-  }
+function isTouchingSpikes(game: Game): boolean {
+  return hasCellInBox({ room: game.room, box: spikeTouchBox(game.player), cell: SPIKE_CELL });
 }
 
 export function touchSpikes(game: Game): void {
-  const hpBefore = game.player.hp;
-  if (hasCellInBox(game.room, spikeTouchBox(game.player), SPIKE_CELL)) {
-    hurtPlayer(game, game.player.x + game.player.width / 2 + game.player.facing);
-    returnToSafeGround(game, hpBefore);
+  if (isTouchingSpikes(game)) {
+    hurtPlayer({ game, fromX: game.player.x + game.player.width / 2 + game.player.facing });
   }
 }
 
-function isAtShrine(game: Game): boolean {
-  const { shrine } = game.room;
-  if (shrine === null || game.hasDoubleJump) {
+function isEarnedDoubleJump({ abilities }: Game): boolean {
+  return abilities.hasDoubleJump && !abilities.cheatGranted.has('hasDoubleJump');
+}
+
+function isAtStatue(game: Game): boolean {
+  const { statue } = game.room;
+  if (statue === null || isEarnedDoubleJump(game)) {
     return false;
   }
   const isNearX =
-    Math.abs(game.player.x + game.player.width / 2 - shrine.centerX) < PLAYER.shrineReachPixels;
+    Math.abs(game.player.x + game.player.width / 2 - statue.centerX) < PLAYER.statueReachPixels;
   return (
     isNearX &&
-    Math.abs(game.player.y + game.player.height - shrine.feetY) < PLAYER.shrineFeetTolerancePixels
+    Math.abs(game.player.y + game.player.height - statue.feetY) < PLAYER.statueFeetTolerancePixels
   );
 }
 
-export function touchShrine(game: Game): void {
-  if (!isAtShrine(game)) {
+function earnDoubleJump(game: Game): void {
+  game.abilities.cheatGranted.delete('hasDoubleJump');
+  game.abilities.hasDoubleJump = true;
+}
+
+export function touchStatue(game: Game): void {
+  if (!isAtStatue(game)) {
     return;
   }
-  Object.assign(game, {
-    hasDoubleJump: true,
-    hitStopSeconds: EFFECTS.shrineStopSeconds,
-    shakeSeconds: EFFECTS.shrineShakeSeconds,
-  });
-  say(game.message, '첫 묘지기의 발걸음을 이어받았습니다. 공중에서 X를 한 번 더 누릅니다.', {
-    seconds: SHRINE_MESSAGE_SECONDS,
-  });
+  earnDoubleJump(game);
+  announceStatue(game, '첫 묘지기의 발걸음을 이어받았습니다. 공중에서 X를 한 번 더 누릅니다.');
 }

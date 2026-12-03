@@ -2,12 +2,12 @@
 
 ## Summary
 
-Domain의 `hurtPlayer`가 피해를, `hazards.ts`가 가시와 안전한 위치를, `scenes.ts`가 게임 오버와 다시 시작을 맡는다. Infrastructure가 게임 오버 overlay를 보인다.
+Domain의 `hurtPlayer`가 피해를, `hazards.ts`가 가시를, `scenes.ts`가 게임 오버와 다시 시작을 맡는다. Infrastructure가 게임 오버 overlay를 보인다.
 
 ## Requirements
 
 1. 피해, 무적, knockback.
-2. 가시와 안전한 위치.
+2. 가시 튕김.
 3. 게임 오버와 다시 시작.
 4. 게임 오버 overlay.
 
@@ -37,7 +37,7 @@ Domain의 `hurtPlayer`가 피해를, `hazards.ts`가 가시와 안전한 위치�
 ### User Flow
 
 ```text
-적에 닿음 → 체력 감소, 무적, knockback / 가시에 닿음 → 안전한 위치로 돌아감
+적에 닿음 → 체력 감소, 무적, knockback / 가시에 닿음 → 그 자리에서 튕김, 무적
 체력 0 → 게임 오버 → 0.8초 뒤 Z 키 → 시작 방
 ```
 
@@ -48,7 +48,7 @@ Domain의 `hurtPlayer`가 피해를, `hazards.ts`가 가시와 안전한 위치�
        ↓
 2. Domain hurtPlayer: 체력, 무적, knockback, 히트 스톱
        ↓
-3. 가시면 returnToSafeGround
+3. 가시도 같은 피해와 knockback
 
 1. Domain hurtPlayer: 체력 0 → gameover scene
        ↓
@@ -61,8 +61,7 @@ Domain의 `hurtPlayer`가 피해를, `hazards.ts`가 가시와 안전한 위치�
 
 ```text
 Player
-├── hp, invincibleSeconds, hurtSeconds
-└── safePosition  가시에서 돌아갈 위치
+└── hp, invincibleSeconds, hurtSeconds
 Game.scene  play → gameover → play
 ```
 
@@ -70,7 +69,7 @@ Game.scene  play → gameover → play
 
 ### Step 1: E2E 테스트
 
-**Red:** `tests/e2e/gameOver.spec.ts`의 「체력이 0이면 게임 오버가 되고, 잠깐 뒤 Z로 묘지 입구에서 다시 시작한다」, `tests/e2e/touchControls.spec.ts`의 「게임 오버에서는 스틱과 버튼 대신 다시 시작 버튼이 보이고, 누르면 다시 시작한다」. 가장 먼저 쓰고, 실패하는 것을 본다.
+**Red:** `tests/e2e/gameOver.spec.ts`의 「체력이 0이면 게임 오버가 되고, 잠깐 뒤 Z로 묘지 입구에서 다시 시작한다」, `tests/e2e/touchControls.spec.ts`의 「게임 오버에서는 스틱과 버튼 대신 다시 시작 버튼이 보이고, 누르면 다시 시작한다」, `tests/e2e/spikes.spec.ts`의 「가시에 찔리면 그 자리에서 한 번 튕기고 잠깐 무적이며 방 밖으로 나오지 않는다」, `tests/e2e/presentation.spec.ts`의 「게임 오버는 흐려진 화면 위에 글이 차례로 나타난다」. 가장 먼저 쓰고, 실패하는 것을 본다.
 
 **Green:** `pnpm run test:e2e` - 아래 Step에서 가장 바깥 Layer부터 안쪽 Layer를 stub으로 막아 만들고, 안쪽으로 들어가며 stub을 진짜 구현으로 교체한다. 바로 구현하지 못하는 아래 Layer에는 stub을 다시 붙인다. 마지막 Infrastructure Layer의 Adapter까지 만들면 통과한다.
 
@@ -110,11 +109,11 @@ Game.scene  play → gameover → play
 
 ### Step 6: Domain Layer - 가시
 
-**Red:** `src/domain/game/hazards.test.ts` - 「가시에 닿으면 다치고 기억한 안전한 위치로 돌아간다」. 가시에 닿아 다치고도 살아 있으면, Domain이 기억해 둔 안전한 위치로 돌려보내야 한다.
+**Red:** `src/domain/game/hazards.test.ts` - 「가시에 닿으면 다치고 그 자리에서 한 번 튕기며 무적이 된다」. 가시에 닿으면 Domain이 적에게 맞았을 때와 같이 체력을 깎고 그 자리에서 한 번 튕기며 무적으로 만들어야 한다.
 
 **Green:** `src/domain/game/hazards.ts` - `touchSpikes`. 안쪽 Layer: `GameScreen`의 그리기를 가짜로 막는다. 교체하는 바깥 stub: 앞 Step이 쓰던 가짜 가시 판정.
 
-**Refactoring:** 닿음 상자와 여유 상자를 함수로 나눈다.
+**Refactoring:** 필요 없음
 
 ### Step 7: Domain Layer - 게임 오버
 
@@ -149,7 +148,7 @@ pnpm run test:e2e
 
 ### Manual Test
 
-1. 가시에 닿아 안전한 위치로 돌아가는지 본다.
+1. 가시에 닿아 그 자리에서 튕기고 방이 바뀌지 않는지 본다.
 2. 체력을 모두 잃어 게임 오버 화면을 보고 Z 키로 다시 시작한다.
 
 ## Considerations

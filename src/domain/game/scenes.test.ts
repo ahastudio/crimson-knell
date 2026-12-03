@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createTestGame } from '../../../tests/fixtures/gameFixtures';
 import { createInput, pressKey } from '../input/input';
 import type { Game, Input, Scene } from '../shared/types';
+import { update } from '../shared/update';
 import {
   beginPlay,
   isReadyToLeaveEnding,
@@ -21,7 +22,7 @@ function pressed(code: string): Input {
 
 function gameIn(scene: Scene, sceneSeconds = 0): Game {
   const game = createTestGame();
-  Object.assign(game, { scene, sceneSeconds });
+  update(game, { scene, sceneSeconds });
   return game;
 }
 
@@ -51,7 +52,7 @@ describe('로딩과 타이틀', () => {
   it('시작하면 무적 없이 바로 움직일 수 있다', () => {
     const game = createTestGame();
     beginPlay(game);
-    expect([game.player.invincibleSeconds, game.fadeLevel]).toEqual([0, 1]);
+    expect([game.player.invincibleSeconds, game.screenEffects.fadeLevel]).toEqual([0, 1]);
   });
 });
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createTestGame, standAt } from '../../../tests/fixtures/gameFixtures';
 import { EFFECTS, PLAYER } from '../shared/constants';
 import type { Game, RoomDefinition } from '../shared/types';
-import { rememberSafeGround, touchShrine, touchSpikes } from './hazards';
+import { update } from '../shared/update';
+import { touchSpikes, touchStatue } from './hazards';
 
 const SPIKE_ROOM: RoomDefinition = {
   id: 'S',
@@ -12,7 +13,7 @@ const SPIKE_ROOM: RoomDefinition = {
   worldRow: 0,
   map: ['..........', '.P....^...', '##########'],
 };
-const SHRINE_ROOM: RoomDefinition = {
+const STATUE_ROOM: RoomDefinition = {
   id: 'H',
   name: '석상',
   area: 'church',
@@ -21,67 +22,60 @@ const SHRINE_ROOM: RoomDefinition = {
   map: ['..........', '.P...S....', '##########'],
 };
 const SAFE_COLUMN = 1;
-const NEAR_SPIKE_COLUMN = 5;
 const SPIKE_COLUMN = 6;
-const SHRINE_COLUMN = 5;
-const SAFE_SPOT = { x: 1, y: 2 };
+const STATUE_COLUMN = 5;
 
-function standingIn(room: RoomDefinition, column: number, row = 1): Game {
+function standingIn({
+  room,
+  column,
+  row = 1,
+}: {
+  room: RoomDefinition;
+  column: number;
+  row?: number;
+}): Game {
   const game = createTestGame([room]);
-  standAt(game, column, row);
+  standAt({ game, column, row });
   return game;
 }
 
-describe('안전한 위치', () => {
-  it('땅에 서 있고 가시에서 멀면 그 자리를 기억한다', () => {
-    const game = standingIn(SPIKE_ROOM, SAFE_COLUMN);
-    rememberSafeGround(game);
-    expect(game.player.safePosition).toEqual({ x: game.player.x, y: game.player.y });
-  });
-
-  it('가시 가까이에서는 기억하지 않는다', () => {
-    const game = standingIn(SPIKE_ROOM, NEAR_SPIKE_COLUMN);
-    rememberSafeGround(game);
-    expect(game.player.safePosition).toBeNull();
-  });
-
-  it('공중에서는 기억하지 않는다', () => {
-    const game = createTestGame([SPIKE_ROOM]);
-    rememberSafeGround(game);
-    expect(game.player.safePosition).toBeNull();
-  });
-});
-
 describe('가시', () => {
-  it('가시에 닿으면 다치고 기억한 안전한 위치로 돌아간다', () => {
-    const game = standingIn(SPIKE_ROOM, SPIKE_COLUMN);
-    game.player.safePosition = SAFE_SPOT;
+  it('가시에 닿으면 다치고 그 자리에서 한 번 튕기며 무적이 된다', () => {
+    const game = standingIn({ room: SPIKE_ROOM, column: SPIKE_COLUMN });
+    const startY = game.player.y;
     touchSpikes(game);
-    expect([game.player.hp, game.player.x, game.player.y, game.player.hurtSeconds]).toEqual([
-      PLAYER.maxHp - 1,
-      SAFE_SPOT.x,
-      SAFE_SPOT.y,
-      0,
-    ]);
+    expect([
+      game.player.hp,
+      game.player.y,
+      game.player.velocityY,
+      game.player.invincibleSeconds,
+      game.room.id,
+    ]).toEqual([PLAYER.maxHp - 1, startY, PLAYER.hurtSpeedY, PLAYER.invincibleSeconds, 'S']);
   });
 
-  it('기억한 위치가 없으면 그 자리에 두고, 무적인 동안 다시 닿아도 다치지 않는다', () => {
-    const game = standingIn(SPIKE_ROOM, SPIKE_COLUMN);
-    const startX = game.player.x;
+  it('무적인 동안 가시에 닿아도 다치지 않는다', () => {
+    const game = standingIn({ room: SPIKE_ROOM, column: SPIKE_COLUMN });
+    update(game.player, { invincibleSeconds: 1 });
     touchSpikes(game);
-    touchSpikes(game);
-    expect([game.player.x, game.player.hp]).toEqual([startX, PLAYER.maxHp - 1]);
+    expect([game.player.hp, game.player.velocityY]).toEqual([PLAYER.maxHp, 0]);
   });
 
-  it('마지막 체력을 가시에서 잃으면 돌아가지 않고 게임 오버다', () => {
-    const game = standingIn(SPIKE_ROOM, SPIKE_COLUMN);
-    Object.assign(game.player, { hp: 1, safePosition: SAFE_SPOT });
+  it('튕긴 뒤 무적인 동안 다시 닿아도 한 번만 다친다', () => {
+    const game = standingIn({ room: SPIKE_ROOM, column: SPIKE_COLUMN });
     touchSpikes(game);
-    expect([game.scene, game.player.x === SAFE_SPOT.x]).toEqual(['gameover', false]);
+    touchSpikes(game);
+    expect(game.player.hp).toBe(PLAYER.maxHp - 1);
+  });
+
+  it('마지막 체력을 가시에서 잃으면 게임 오버다', () => {
+    const game = standingIn({ room: SPIKE_ROOM, column: SPIKE_COLUMN });
+    update(game.player, { hp: 1 });
+    touchSpikes(game);
+    expect(game.scene).toBe('gameover');
   });
 
   it('가시에 닿지 않으면 아무 일도 없다', () => {
-    const game = standingIn(SPIKE_ROOM, SAFE_COLUMN);
+    const game = standingIn({ room: SPIKE_ROOM, column: SAFE_COLUMN });
     touchSpikes(game);
     expect(game.player.hp).toBe(PLAYER.maxHp);
   });
@@ -89,28 +83,36 @@ describe('가시', () => {
 
 describe('석상', () => {
   it('석상 앞에 서면 이단 점프를 얻는다', () => {
-    const game = standingIn(SHRINE_ROOM, SHRINE_COLUMN);
-    touchShrine(game);
+    const game = standingIn({ room: STATUE_ROOM, column: STATUE_COLUMN });
+    touchStatue(game);
     expect([
-      game.hasDoubleJump,
-      game.hitStopSeconds,
+      game.abilities.hasDoubleJump,
+      game.screenEffects.hitStopSeconds,
       game.message.text.includes('X를 한 번 더'),
-    ]).toEqual([true, EFFECTS.shrineStopSeconds, true]);
+    ]).toEqual([true, EFFECTS.statueStopSeconds, true]);
+  });
+
+  it('치트로 받은 이단 점프도 석상 앞에 서면 진짜로 얻는다', () => {
+    const game = standingIn({ room: STATUE_ROOM, column: STATUE_COLUMN });
+    game.abilities.hasDoubleJump = true;
+    game.abilities.cheatGranted.add('hasDoubleJump');
+    touchStatue(game);
+    expect(game.abilities.cheatGranted.has('hasDoubleJump')).toBe(false);
   });
 
   it('멀거나 높이가 다르면 얻지 못한다', () => {
-    const far = standingIn(SHRINE_ROOM, SAFE_COLUMN);
-    const high = standingIn(SHRINE_ROOM, SHRINE_COLUMN, 0);
-    touchShrine(far);
-    touchShrine(high);
-    expect([far.hasDoubleJump, high.hasDoubleJump]).toEqual([false, false]);
+    const far = standingIn({ room: STATUE_ROOM, column: SAFE_COLUMN });
+    const high = standingIn({ room: STATUE_ROOM, column: STATUE_COLUMN, row: 0 });
+    touchStatue(far);
+    touchStatue(high);
+    expect([far.abilities.hasDoubleJump, high.abilities.hasDoubleJump]).toEqual([false, false]);
   });
 
   it('이미 얻었거나 석상이 없는 방이면 아무 일도 없다', () => {
-    const owned = standingIn(SHRINE_ROOM, SHRINE_COLUMN);
-    owned.hasDoubleJump = true;
+    const owned = standingIn({ room: STATUE_ROOM, column: STATUE_COLUMN });
+    owned.abilities.hasDoubleJump = true;
     const none = createTestGame();
-    [owned, none].forEach(touchShrine);
-    expect([owned.hitStopSeconds, none.hasDoubleJump]).toEqual([0, false]);
+    [owned, none].forEach(touchStatue);
+    expect([owned.screenEffects.hitStopSeconds, none.abilities.hasDoubleJump]).toEqual([0, false]);
   });
 });
