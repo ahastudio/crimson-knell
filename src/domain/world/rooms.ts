@@ -1,5 +1,7 @@
-import { EMPTY_CELL, TILE_SIZE } from '../shared/constants';
+import { EMPTY_CELL, GUARDIAN_CELL, MOVER_CELLS } from '../shared/cellKinds';
+import { TILE_SIZE } from '../shared/constants';
 import type { EnemyKind, Placement, Point, Room, RoomDefinition } from '../shared/types';
+import { createMover } from './createMover';
 
 const ENEMY_CELLS: ReadonlyMap<string, EnemyKind> = new Map([
   ['s', 'skeleton'],
@@ -8,6 +10,7 @@ const ENEMY_CELLS: ReadonlyMap<string, EnemyKind> = new Map([
   ['b', 'ghoul'],
   ['z', 'wizard'],
   ['A', 'angel'],
+  ['d', 'spider'],
 ]);
 const PROP_CELLS: ReadonlyMap<string, string> = new Map([
   ['t', 'props/dead-tree-1'],
@@ -15,11 +18,14 @@ const PROP_CELLS: ReadonlyMap<string, string> = new Map([
   ['T', 'props/dead-tree-3'],
   ['u', 'props/bush-large'],
   ['v', 'props/bush-small'],
+  ['p', 'props/swamp-plant-1'],
+  ['q', 'props/swamp-plant-2'],
+  ['j', 'props/swamp-plant-3'],
 ]);
 const STONE_CELL = 'r';
 const STONE_VARIANT_COUNT = 4;
 const START_CELL = 'P';
-const SHRINE_CELL = 'S';
+const STATUE_CELL = 'S';
 const WALL_HITS_TO_BREAK = 3;
 
 interface Spot {
@@ -27,7 +33,13 @@ interface Spot {
   placement: Placement;
 }
 
-type MarkerReader = (room: Room, cell: string, spot: Spot) => boolean;
+interface Marker {
+  room: Room;
+  cell: string;
+  spot: Spot;
+}
+
+type MarkerReader = (marker: Marker) => boolean;
 
 /**
  * 칸 하나가 놓인 곳을, 칸 가운데 x와 칸 바닥 y(발이 닿는 높이)로 돌려준다.
@@ -36,7 +48,7 @@ export function placementAt(cell: Point): Placement {
   return { centerX: cell.x * TILE_SIZE + TILE_SIZE / 2, feetY: (cell.y + 1) * TILE_SIZE };
 }
 
-function readEnemy(room: Room, cell: string, spot: Spot): boolean {
+function readEnemy({ room, cell, spot }: Marker): boolean {
   const kind = ENEMY_CELLS.get(cell);
   if (kind === undefined) {
     return false;
@@ -45,7 +57,16 @@ function readEnemy(room: Room, cell: string, spot: Spot): boolean {
   return true;
 }
 
-function readProp(room: Room, cell: string, spot: Spot): boolean {
+function readGuardian({ room, cell, spot }: Marker): boolean {
+  if (cell !== GUARDIAN_CELL) {
+    return false;
+  }
+  const kind = room.area === 'cemetery' ? 'cat' : 'ghoul';
+  room.spawns.push({ kind, isGuardian: true, ...spot.placement });
+  return true;
+}
+
+function readProp({ room, cell, spot }: Marker): boolean {
   const picture = PROP_CELLS.get(cell);
   if (picture === undefined) {
     return false;
@@ -54,7 +75,7 @@ function readProp(room: Room, cell: string, spot: Spot): boolean {
   return true;
 }
 
-function readStone(room: Room, cell: string, spot: Spot): boolean {
+function readStone({ room, cell, spot }: Marker): boolean {
   if (cell !== STONE_CELL) {
     return false;
   }
@@ -65,7 +86,7 @@ function readStone(room: Room, cell: string, spot: Spot): boolean {
   return true;
 }
 
-function readStart(room: Room, cell: string, spot: Spot): boolean {
+function readStart({ room, cell, spot }: Marker): boolean {
   if (cell !== START_CELL) {
     return false;
   }
@@ -73,20 +94,30 @@ function readStart(room: Room, cell: string, spot: Spot): boolean {
   return true;
 }
 
-function readShrine(room: Room, cell: string, spot: Spot): boolean {
-  if (cell !== SHRINE_CELL) {
+function readStatue({ room, spot }: Marker): boolean {
+  room.statue = spot.placement;
+  return true;
+}
+
+function readMover({ room, cell, spot }: Marker): boolean {
+  const kind = MOVER_CELLS.get(cell);
+  if (kind === undefined) {
     return false;
   }
-  room.shrine = spot.placement;
+  room.movers.push(
+    createMover(kind, { x: spot.column * TILE_SIZE, y: spot.placement.feetY - TILE_SIZE }),
+  );
   return true;
 }
 
 const MARKER_READERS: readonly MarkerReader[] = [
+  readMover,
   readEnemy,
+  readGuardian,
   readProp,
   readStone,
   readStart,
-  readShrine,
+  readStatue,
 ];
 
 interface GridCell {
@@ -96,19 +127,46 @@ interface GridCell {
   row: number;
 }
 
-function readCell(room: Room, gridCell: GridCell): void {
+const MARKER_CHARS: ReadonlySet<string> = new Set([
+  ...ENEMY_CELLS.keys(),
+  GUARDIAN_CELL,
+  ...PROP_CELLS.keys(),
+  STONE_CELL,
+  START_CELL,
+  STATUE_CELL,
+  ...MOVER_CELLS.keys(),
+]);
+
+function readMarker(room: Room, gridCell: GridCell): void {
   const { line, cell, column, row } = gridCell;
   const spot = { column, placement: placementAt({ x: column, y: row }) };
-  const isMarker = MARKER_READERS.some((reader) => reader(room, cell, spot));
-  line[column] = isMarker ? EMPTY_CELL : cell;
+  MARKER_READERS.some((reader) => reader({ room, cell, spot }));
+  line[column] = EMPTY_CELL;
+}
+
+function readCell(room: Room, gridCell: GridCell): void {
+  if (MARKER_CHARS.has(gridCell.cell)) {
+    readMarker(room, gridCell);
+  }
+}
+
+function emptyParts(): Pick<Room, 'spawns' | 'props' | 'statue' | 'start' | 'wallHp' | 'movers'> {
+  return {
+    spawns: [],
+    props: [],
+    statue: null,
+    start: null,
+    wallHp: WALL_HITS_TO_BREAK,
+    movers: [],
+  };
 }
 
 function createEmptyRoom(definition: RoomDefinition): Room {
   const columns = Math.max(...definition.map.map((line) => line.length));
   const grid = definition.map.map((line) => line.padEnd(columns, EMPTY_CELL).split(''));
-  const { id, name, area, worldColumn, worldRow } = definition;
-  const empty = { spawns: [], props: [], shrine: null, start: null, wallHp: WALL_HITS_TO_BREAK };
-  return { id, name, area, worldColumn, worldRow, columns, rows: grid.length, grid, ...empty };
+  const { id, name, area, worldColumn, worldRow, tint } = definition;
+  const room = { id, name, area, worldColumn, worldRow, columns, rows: grid.length, grid };
+  return { ...room, ...emptyParts(), ...(tint === undefined ? {} : { tint }) };
 }
 
 /**

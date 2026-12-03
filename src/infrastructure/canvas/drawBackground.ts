@@ -1,5 +1,5 @@
 import { TILE_SIZE } from '../../domain/shared/constants';
-import type { Game, Point } from '../../domain/shared/types';
+import type { Area, Game, Point } from '../../domain/shared/types';
 import { pictureOf, type Renderer, snapToPixel } from './surface';
 
 const CEMETERY_SKY_COLOR = '#000022';
@@ -15,6 +15,7 @@ const MOUNTAINS = {
   liftPixels: 40,
   parallaxX: 0.12,
   parallaxY: 0.15,
+  groundColor: CEMETERY_GROUND_COLOR,
 };
 const GRAVES = {
   picture: 'backgrounds/cemetery-graves',
@@ -23,7 +24,22 @@ const GRAVES = {
   liftPixels: 24,
   parallaxX: 0.3,
   parallaxY: 0.35,
+  groundColor: CEMETERY_GROUND_COLOR,
 };
+const SWAMP_SKY_COLOR = '#0c2417';
+const SWAMP_GROUND_COLOR = '#1e211c';
+const SWAMP_LAYER_HEIGHT = 256;
+const SWAMP_LIFT_PIXELS = 40;
+const SWAMP_LAYERS: readonly Layer[] = [
+  { picture: 'backgrounds/swamp-sky', width: 96, parallaxX: 0.05, parallaxY: 0 },
+  { picture: 'backgrounds/swamp-mid-1', width: 208, parallaxX: 0.2, parallaxY: 0 },
+  { picture: 'backgrounds/swamp-mid-2', width: 208, parallaxX: 0.4, parallaxY: 0 },
+].map((layer) => ({
+  ...layer,
+  height: SWAMP_LAYER_HEIGHT,
+  liftPixels: SWAMP_LIFT_PIXELS,
+  groundColor: SWAMP_GROUND_COLOR,
+}));
 const CHURCH_PANEL_HEIGHT = 192;
 const WALL_PANEL = { sourceX: 176, width: 128 };
 const CHURCH_PANELS: readonly { sourceX: number; width: number }[] = [
@@ -48,6 +64,7 @@ interface Layer {
   liftPixels: number;
   parallaxX: number;
   parallaxY: number;
+  groundColor: string;
 }
 
 interface BackgroundView {
@@ -62,7 +79,15 @@ interface Strip {
   scrolledPixels: number;
 }
 
-function repeatAcross(viewWidth: number, strip: Strip, draw: (x: number) => void): void {
+function repeatAcross({
+  viewWidth,
+  strip,
+  draw,
+}: {
+  viewWidth: number;
+  strip: Strip;
+  draw: (x: number) => void;
+}): void {
   for (
     let x = -(strip.scrolledPixels % strip.width) - strip.width;
     x < viewWidth;
@@ -72,16 +97,27 @@ function repeatAcross(viewWidth: number, strip: Strip, draw: (x: number) => void
   }
 }
 
-function drawLayer(renderer: Renderer, layer: Layer, view: BackgroundView): void {
+function drawLayer({
+  renderer,
+  layer,
+  view,
+}: {
+  renderer: Renderer;
+  layer: Layer;
+  view: BackgroundView;
+}): void {
   const y = snapToPixel(
     renderer,
     view.view.height - layer.height + layer.liftPixels + view.heightAboveBottom * layer.parallaxY,
   );
   const strip = { width: layer.width, scrolledPixels: view.worldCameraX * layer.parallaxX };
-  repeatAcross(view.view.width, strip, (x) =>
-    renderer.surface.drawImage(pictureOf(renderer, layer.picture), snapToPixel(renderer, x), y),
-  );
-  fillBelow(renderer, { color: CEMETERY_GROUND_COLOR, top: y + layer.height - 1, view: view.view });
+  repeatAcross({
+    viewWidth: view.view.width,
+    strip,
+    draw: (x) =>
+      renderer.surface.drawImage(pictureOf(renderer, layer.picture), snapToPixel(renderer, x), y),
+  });
+  fillBelow(renderer, { color: layer.groundColor, top: y + layer.height - 1, view: view.view });
 }
 
 function fillBelow(
@@ -99,14 +135,33 @@ function drawCemetery(renderer: Renderer, view: BackgroundView): void {
     0,
     SKY_OFFSET_Y - view.heightAboveBottom * SKY_PARALLAX_Y,
   );
-  drawLayer(renderer, MOUNTAINS, view);
-  drawLayer(renderer, GRAVES, view);
+  drawLayer({ renderer, layer: MOUNTAINS, view });
+  drawLayer({ renderer, layer: GRAVES, view });
 }
 
-function drawChurchPanels(renderer: Renderer, view: BackgroundView, top: number): void {
+function drawSwamp(renderer: Renderer, view: BackgroundView): void {
+  fillBelow(renderer, { color: SWAMP_SKY_COLOR, top: 0, view: view.view });
+  for (const layer of SWAMP_LAYERS) {
+    drawLayer({ renderer, layer, view });
+  }
+}
+
+function drawChurchPanels({
+  renderer,
+  view,
+  top,
+}: {
+  renderer: Renderer;
+  view: BackgroundView;
+  top: number;
+}): void {
   const total = CHURCH_PANELS.reduce((sum, panel) => sum + panel.width, 0);
   const strip = { width: total, scrolledPixels: view.worldCameraX * CHURCH_PARALLAX_X };
-  repeatAcross(view.view.width, strip, (x) => drawPanelRow(renderer, { x, y: top }));
+  repeatAcross({
+    viewWidth: view.view.width,
+    strip,
+    draw: (x) => drawPanelRow(renderer, { x, y: top }),
+  });
 }
 
 function drawPanelRow(renderer: Renderer, origin: Point): void {
@@ -131,16 +186,38 @@ function drawChurch(renderer: Renderer, view: BackgroundView): void {
   fillBelow(renderer, { color: CHURCH_WALL_COLOR, top: 0, view: view.view });
   const top =
     view.view.height - CHURCH_FLOOR_ROWS * TILE_SIZE + CHURCH_PANEL_SINK - CHURCH_PANEL_HEIGHT;
-  drawChurchPanels(
+  drawChurchPanels({
     renderer,
     view,
-    snapToPixel(renderer, top + view.heightAboveBottom * CHURCH_PARALLAX_Y),
-  );
+    top: snapToPixel(renderer, top + view.heightAboveBottom * CHURCH_PARALLAX_Y),
+  });
   renderer.surface.fillStyle = CHURCH_SHADE;
   renderer.surface.fillRect(0, 0, view.view.width, view.view.height);
 }
 
-export function drawBackground(renderer: Renderer, game: Game, camera: Point): void {
+function drawTint(renderer: Renderer, game: Game): void {
+  if (game.room.tint !== undefined) {
+    renderer.surface.fillStyle = game.room.tint;
+    renderer.surface.fillRect(0, 0, game.view.width, game.view.height);
+  }
+}
+
+const AREA_BACKGROUNDS: Readonly<Record<Area, (renderer: Renderer, view: BackgroundView) => void>> =
+  {
+    cemetery: drawCemetery,
+    church: drawChurch,
+    swamp: drawSwamp,
+  };
+
+export function drawBackground({
+  renderer,
+  game,
+  camera,
+}: {
+  renderer: Renderer;
+  game: Game;
+  camera: Point;
+}): void {
   const room = game.room;
   const view = {
     camera,
@@ -148,6 +225,6 @@ export function drawBackground(renderer: Renderer, game: Game, camera: Point): v
     heightAboveBottom: room.rows * TILE_SIZE - game.view.height - camera.y,
     view: game.view,
   };
-  const draw = room.area === 'cemetery' ? drawCemetery : drawChurch;
-  draw(renderer, view);
+  AREA_BACKGROUNDS[room.area](renderer, view);
+  drawTint(renderer, game);
 }

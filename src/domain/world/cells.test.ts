@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   cellAt,
+  clearCell,
+  countCells,
   findRoomAtWorldCell,
   isFloorAt,
   isFloorCell,
@@ -73,17 +75,44 @@ describe('findRoomAtWorldCell', () => {
 
 describe('viewCell', () => {
   it('방 안은 그 방의 칸과 구역을 본다', () => {
-    expect(viewCell(ROOMS, LEFT, { x: 1, y: 0 })).toEqual({ cell: '=', area: 'cemetery' });
+    expect(viewCell({ rooms: ROOMS, room: LEFT, point: { x: 1, y: 0 } })).toEqual({
+      cell: '=',
+      area: 'cemetery',
+    });
   });
 
   it('방 밖은 이웃 방의 칸과 구역을 본다', () => {
-    expect(viewCell(ROOMS, LEFT, { x: RIGHT_ROOM_COLUMN, y: 0 })).toEqual({
+    expect(viewCell({ rooms: ROOMS, room: LEFT, point: { x: RIGHT_ROOM_COLUMN, y: 0 } })).toEqual({
       cell: 'X',
       area: 'church',
     });
   });
 
   it('이웃 방도 없으면 지금 방 구역의 바위로 본다', () => {
-    expect(viewCell(ROOMS, RIGHT, { x: OUTSIDE, y: 0 })).toEqual({ cell: '#', area: 'church' });
+    expect(viewCell({ rooms: ROOMS, room: RIGHT, point: { x: OUTSIDE, y: 0 } })).toEqual({
+      cell: '#',
+      area: 'church',
+    });
+  });
+});
+
+describe('칸 지우기와 세기', () => {
+  it('칸을 빈 칸으로 만들고, 방 밖의 칸이면 아무 일도 하지 않는다', () => {
+    const room = parseRoom({
+      id: 'E',
+      name: '지우기',
+      area: 'cemetery',
+      worldColumn: 0,
+      worldRow: 0,
+      map: ['#=.'],
+    });
+    clearCell(room, { x: 1, y: 0 });
+    clearCell(room, { x: 1, y: 9 });
+    expect([cellAt(room, { x: 1, y: 0 }), room.grid.length]).toEqual(['.', 1]);
+  });
+
+  it('여러 방에서 같은 기호의 개수를 모두 센다', () => {
+    const rooms = [LEFT, RIGHT];
+    expect([countCells(rooms, '#'), countCells(rooms, 'Z')]).toEqual([2, 0]);
   });
 });

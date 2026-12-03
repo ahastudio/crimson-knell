@@ -1,5 +1,6 @@
 import { CAMERA, TILE_SIZE } from '../shared/constants';
 import type { Game, Point } from '../shared/types';
+import { update } from '../shared/update';
 
 interface Sizes {
   room: number;
@@ -24,7 +25,7 @@ export function cameraTarget(game: Game): Point {
 }
 
 export function snapCamera(game: Game): void {
-  Object.assign(game.camera, cameraTarget(game));
+  update(game.camera, cameraTarget(game));
 }
 
 export function followCamera(game: Game, deltaSeconds: number): void {

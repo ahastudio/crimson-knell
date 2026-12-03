@@ -22,6 +22,9 @@ const RIGHT: RoomDefinition = {
 };
 const LEFT_COLUMNS = 4;
 const LEFT_WIDTH = TILE_SIZE * LEFT_COLUMNS;
+const LEFT_ROWS = 3;
+const LEFT_HEIGHT = TILE_SIZE * LEFT_ROWS;
+const FALL_SPEED = 300;
 const NUDGE = 2;
 
 describe('changeRoomWhenOutside', () => {
@@ -35,7 +38,7 @@ describe('changeRoomWhenOutside', () => {
     const game = createTestGame([LEFT, RIGHT]);
     game.player.x = LEFT_WIDTH - game.player.width / 2 + NUDGE;
     changeRoomWhenOutside(game);
-    expect([game.room.id, game.player.x, game.fadeLevel]).toEqual([
+    expect([game.room.id, game.player.x, game.screenEffects.fadeLevel]).toEqual([
       'R',
       NUDGE - game.player.width / 2,
       EFFECTS.roomFadeLevel,
@@ -45,7 +48,28 @@ describe('changeRoomWhenOutside', () => {
   it('이웃 방이 없으면 방 끝에 붙잡는다', () => {
     const game = createTestGame([LEFT, RIGHT]);
     game.player.x = -game.player.width;
+    game.player.y = 0;
+    game.player.velocityY = FALL_SPEED;
     changeRoomWhenOutside(game);
-    expect([game.room.id, game.player.x]).toEqual(['L', 0]);
+    expect([game.room.id, game.player.x, game.player.velocityY]).toEqual(['L', 0, FALL_SPEED]);
+  });
+
+  it('이웃 방이 없는 아래로 떨어지면 방 바닥에 붙잡고 떨어지는 속도를 멈춘다', () => {
+    const game = createTestGame([LEFT, RIGHT]);
+    game.player.y = LEFT_HEIGHT;
+    game.player.velocityY = FALL_SPEED;
+    changeRoomWhenOutside(game);
+    expect([game.room.id, game.player.y, game.player.velocityY]).toEqual([
+      'L',
+      LEFT_HEIGHT - game.player.height,
+      0,
+    ]);
+  });
+
+  it('이웃 방이 없는 위로 나가면 방 천장에 붙잡는다', () => {
+    const game = createTestGame([LEFT, RIGHT]);
+    game.player.y = -game.player.height;
+    changeRoomWhenOutside(game);
+    expect([game.room.id, game.player.y]).toEqual(['L', 0]);
   });
 });

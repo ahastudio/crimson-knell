@@ -17,7 +17,7 @@ export const SPRITE_SHEETS: Readonly<Record<string, SpriteSheet>> = manifest;
 export function spriteSheetOf(name: string): SpriteSheet {
   const sheet = SPRITE_SHEETS[name];
   if (sheet === undefined) {
-    throw new Error(`그림 칸 정보가 없다: ${name}`);
+    throw new Error(`이미지 칸 정보가 없다: ${name}`);
   }
   return sheet;
 }
@@ -28,8 +28,13 @@ export const PICTURE_NAMES: readonly string[] = [
   'backgrounds/cemetery-mountains',
   'backgrounds/cemetery-graves',
   'backgrounds/church-walls',
+  'backgrounds/swamp-sky',
+  'backgrounds/swamp-mid-1',
+  'backgrounds/swamp-mid-2',
   'tiles/cemetery',
   'tiles/church',
+  'tiles/swamp',
+  'tiles/swamp-root',
   'props/dead-tree-1',
   'props/dead-tree-2',
   'props/dead-tree-3',
@@ -39,7 +44,32 @@ export const PICTURE_NAMES: readonly string[] = [
   'props/gravestone-4',
   'props/bush-large',
   'props/bush-small',
+  'props/swamp-plant-1',
+  'props/swamp-plant-2',
+  'props/swamp-plant-3',
   'props/gravekeeper-statue',
+  'items/relic-gem',
+  'items/crack',
+  'items/health-heart',
+  'items/seal-red',
+  'items/seal-blue',
+  'items/seal-gold',
+  'items/rest-lamp',
+  'items/statue-dash',
+  'items/statue-wall-jump',
+  'items/lever-off',
+  'items/lever-on',
+  'items/lever-on-green',
+  'items/lever-on-purple',
+  'items/lever-on-orange',
+  'items/door-red',
+  'items/door-blue',
+  'items/door-gold',
+  'items/door-green',
+  'items/door-purple',
+  'items/door-orange',
+  'items/barrier',
+  'items/bell-door',
 ];
 
 export function pictureUrl(name: string): string {
@@ -55,6 +85,7 @@ interface EnemyLook {
 export const ENEMY_LOOKS: Readonly<Record<EnemyKind, EnemyLook>> = {
   skeleton: { sheet: 'enemies/skeleton-walk', anchor: { x: 22, y: 52 }, isDrawnFacingRight: false },
   ghost: { sheet: 'enemies/ghost', anchor: { x: 18, y: 60 }, isDrawnFacingRight: true },
+  spider: { sheet: 'enemies/spider-walk', anchor: { x: 16, y: 21 }, isDrawnFacingRight: false },
   cat: { sheet: 'enemies/hell-cat', anchor: { x: 48, y: 53 }, isDrawnFacingRight: false },
   ghoul: { sheet: 'enemies/burning-ghoul', anchor: { x: 24, y: 60 }, isDrawnFacingRight: false },
   wizard: { sheet: 'enemies/wizard-idle', anchor: { x: 38, y: 66 }, isDrawnFacingRight: true },

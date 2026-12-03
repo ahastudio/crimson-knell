@@ -9,7 +9,7 @@ const EXTRA_TILES = 3;
 describe('tileSpot', () => {
   it('칸의 화면 위치, 칸, 이웃을 알려 준다', () => {
     const game = createTestGame();
-    const spot = createSpot(game, { x: TILE_SIZE, y: 0 }, { x: 0, y: 1 });
+    const spot = createSpot({ game, camera: { x: TILE_SIZE, y: 0 }, cell: { x: 0, y: 1 } });
     expect([
       spot.screen,
       spot.here.cell,

@@ -1,5 +1,6 @@
 import { EFFECTS, TILE_SIZE } from '../shared/constants';
 import type { Game, Point, Room } from '../shared/types';
+import { update } from '../shared/update';
 import { snapCamera } from './camera';
 import { enterRoom } from './enterRoom';
 
@@ -27,15 +28,19 @@ function moveIntoRoom(game: Game, next: Room): void {
   game.player.x += (game.room.worldColumn - next.worldColumn) * TILE_SIZE;
   game.player.y += (game.room.worldRow - next.worldRow) * TILE_SIZE;
   enterRoom(game, next);
-  game.fadeLevel = EFFECTS.roomFadeLevel;
+  game.screenEffects.fadeLevel = EFFECTS.roomFadeLevel;
   snapCamera(game);
 }
 
 function keepInsideRoom(game: Game): void {
-  game.player.x = Math.max(
-    0,
-    Math.min(game.room.columns * TILE_SIZE - game.player.width, game.player.x),
-  );
+  const { player, room } = game;
+  const maxY = room.rows * TILE_SIZE - player.height;
+  const y = Math.max(0, Math.min(maxY, player.y));
+  update(player, {
+    x: Math.max(0, Math.min(room.columns * TILE_SIZE - player.width, player.x)),
+    y,
+    velocityY: y === player.y ? player.velocityY : 0,
+  });
 }
 
 function moveToNeighbor(game: Game, center: Point): void {

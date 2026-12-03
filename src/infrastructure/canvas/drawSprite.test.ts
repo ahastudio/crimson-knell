@@ -51,7 +51,7 @@ describe('drawSprite', () => {
     ]);
   });
 
-  it('번쩍이면 칸을 하얗게 칠한 그림으로 그린다', () => {
+  it('번쩍이면 칸을 하얗게 칠한 이미지로 그린다', () => {
     const renderer = createTestRenderer();
     drawSprite(renderer, drawing({ isFlashing: true }));
     expect([
@@ -60,16 +60,16 @@ describe('drawSprite', () => {
     ]).toEqual([1, renderer.flash.canvas]);
   });
 
-  it('칸 번호는 그림 범위 안으로 맞춘다', () => {
+  it('칸 번호는 이미지 범위 안으로 맞춘다', () => {
     const renderer = createTestRenderer();
     drawSprite(renderer, drawing({ frame: FRAME_WIDTH }));
     const lastFrame = (SPRITE_SHEETS[SHEET]?.frameCount ?? 1) - 1;
     expect(vi.mocked(renderer.surface.drawImage).mock.calls[0]?.[1]).toBe(lastFrame * FRAME_WIDTH);
   });
 
-  it('칸 정보가 없는 그림은 알려 준다', () => {
-    expect(() => drawSprite(createTestRenderer(), drawing({ sheet: '없는 그림' }))).toThrow(
-      '그림 칸 정보가 없다: 없는 그림',
+  it('칸 정보가 없는 이미지는 알려 준다', () => {
+    expect(() => drawSprite(createTestRenderer(), drawing({ sheet: '없는 이미지' }))).toThrow(
+      '이미지 칸 정보가 없다: 없는 이미지',
     );
   });
 });

@@ -2,11 +2,11 @@
 
 ## Summary
 
-Domain의 `world` 모듈이 방 지도를 해석하고, `game` 모듈의 `changeRoomWhenOutside`가 방을 옮기며, `hitWall`이 벽을 무너뜨린다. Infrastructure가 미니맵을 그린다.
+Domain의 `world` 모듈이 방 지도를 parsing하고, `game` 모듈의 `changeRoomWhenOutside`가 방을 옮기며, `hitWall`이 벽을 무너뜨린다. Infrastructure가 미니맵을 그린다.
 
 ## Requirements
 
-1. 방 지도 해석.
+1. 방 지도 parsing.
 2. 방 이동.
 3. 방을 바로 옮기는 개발 기능.
 4. 미니맵.
@@ -80,7 +80,7 @@ Room
 ├── id, name, area
 ├── worldColumn, worldRow  월드 좌표(칸)
 ├── grid                  칸 문자
-└── spawns, props, shrine, start
+└── spawns, props, statue, start
 Game.visitedRoomIds  다녀간 방
 Room.wallHp  금 간 벽 체력
 ```
@@ -135,9 +135,9 @@ Room.wallHp  금 간 벽 체력
 
 **Refactoring:** 필요 없음
 
-### Step 7: Domain Layer - 방 지도 해석
+### Step 7: Domain Layer - 방 지도 parsing
 
-**Red:** `src/domain/world/rooms.test.ts` - 「적 표시를 적 등장 위치로 옮긴다」. 이웃 방을 찾으려면 방이 월드 좌표와 칸을 가져야 한다. Domain `world` 모듈이 지도 문자열을 방으로 해석해야 한다.
+**Red:** `src/domain/world/rooms.test.ts` - 「적 표시를 적 등장 위치로 옮긴다」. 이웃 방을 찾으려면 방이 월드 좌표와 칸을 가져야 한다. Domain `world` 모듈이 지도 문자열을 방으로 parsing해야 한다.
 
 **Green:** `src/domain/world/rooms.ts` - `parseRoom`. 안쪽 Layer: `GameScreen`의 그리기를 가짜로 막는다. 교체하는 바깥 stub: 가짜 방 지도.
 

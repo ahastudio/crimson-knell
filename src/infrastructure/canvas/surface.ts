@@ -19,7 +19,7 @@ export function snapToPixel(renderer: Renderer, value: number): number {
 export function pictureOf(renderer: Renderer, name: string): Picture {
   const picture = renderer.pictures.get(name);
   if (picture === undefined) {
-    throw new Error(`그림을 불러오지 않았다: ${name}`);
+    throw new Error(`이미지를 불러오지 않았다: ${name}`);
   }
   return picture;
 }

@@ -17,7 +17,7 @@ const BOX = { x: 0, y: 0, width: 16, height: 16 };
 describe('hitWall', () => {
   it('벽 체력을 깎고 파편을 흩뿌린다', () => {
     const game = createTestGame([WALL_ROOM]);
-    hitWall(game, BOX, -1);
+    hitWall({ game, box: BOX, facing: -1 });
     expect([game.room.wallHp, game.debris.length, game.debris[0]?.velocityX ?? 0]).toEqual([
       2,
       EFFECTS.debrisCount,
@@ -28,7 +28,7 @@ describe('hitWall', () => {
   it('체력이 다하면 부서지는 벽 칸이 모두 비고 글이 나온다', () => {
     const game = createTestGame([WALL_ROOM]);
     game.room.wallHp = 1;
-    hitWall(game, BOX, 1);
+    hitWall({ game, box: BOX, facing: 1 });
     expect([game.room.grid[0]?.join(''), game.message.text]).toEqual([
       '....',
       '금 간 벽이 무너졌습니다.',

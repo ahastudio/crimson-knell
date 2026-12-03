@@ -21,7 +21,7 @@ export function rowsOf(box: Box): number[] {
   return spanOf({ start: box.y, length: box.height });
 }
 
-export function hasCellInBox(room: Room, box: Box, cell: string): boolean {
+export function hasCellInBox({ room, box, cell }: { room: Room; box: Box; cell: string }): boolean {
   return rowsOf(box).some((row) =>
     columnsOf(box).some((column) => cellAt(room, { x: column, y: row }) === cell),
   );

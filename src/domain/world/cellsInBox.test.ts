@@ -22,8 +22,8 @@ describe('칸 범위', () => {
   it('상자 안에 찾는 칸이 있는지 본다', () => {
     const touching = { x: TILE_SIZE * 2, y: TILE_SIZE, width: HALF, height: HALF };
     expect([
-      hasCellInBox(ROOM, touching, '^'),
-      hasCellInBox(ROOM, { ...touching, y: 0 }, '^'),
+      hasCellInBox({ room: ROOM, box: touching, cell: '^' }),
+      hasCellInBox({ room: ROOM, box: { ...touching, y: 0 }, cell: '^' }),
     ]).toEqual([true, false]);
   });
 });

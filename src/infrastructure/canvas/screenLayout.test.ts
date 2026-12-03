@@ -12,7 +12,7 @@ const ZOOM_FOR_NARROW_PHONE = 6;
 const ZOOM_FOR_WIDE_PHONE = 12;
 
 describe('computeScreenLayout', () => {
-  it('창의 실제 화소로 캔버스를 잡고 그림은 정수 배율로 키운다', () => {
+  it('창의 실제 화소로 캔버스를 잡고 이미지는 정수 배율로 키운다', () => {
     const layout = computeScreenLayout(WIDE);
     expect([layout.pixelWidth, layout.pixelHeight, layout.zoom, layout.view.height]).toEqual([
       WIDE.innerWidth,

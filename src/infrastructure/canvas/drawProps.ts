@@ -20,7 +20,15 @@ function isVisible(game: Game, span: { left: number; width: number }): boolean {
   return span.left < game.view.width && span.left + span.width > 0;
 }
 
-function drawProp(renderer: Renderer, game: Game, placed: { prop: Prop; camera: Point }): void {
+function drawProp({
+  renderer,
+  game,
+  placed,
+}: {
+  renderer: Renderer;
+  game: Game;
+  placed: { prop: Prop; camera: Point };
+}): void {
   const picture = pictureOf(renderer, placed.prop.picture);
   const left = placed.prop.centerX - picture.width / 2 - placed.camera.x;
   if (isVisible(game, { left, width: picture.width })) {
@@ -35,14 +43,18 @@ function drawProp(renderer: Renderer, game: Game, placed: { prop: Prop; camera: 
   }
 }
 
-function drawGlow(
-  renderer: Renderer,
-  game: Game,
-  placed: { shrine: Placement; camera: Point },
-): void {
+function drawGlow({
+  renderer,
+  game,
+  placed,
+}: {
+  renderer: Renderer;
+  game: Game;
+  placed: { statue: Placement; camera: Point };
+}): void {
   const center = {
-    x: placed.shrine.centerX - placed.camera.x,
-    y: placed.shrine.feetY - GLOW.liftPixels - placed.camera.y,
+    x: placed.statue.centerX - placed.camera.x,
+    y: placed.statue.feetY - GLOW.liftPixels - placed.camera.y,
   };
   const gradient = renderer.surface.createRadialGradient(
     center.x,
@@ -57,39 +69,63 @@ function drawGlow(
     `rgba(${GLOW_COLOR},${GLOW.baseAlpha + Math.sin(game.timeSeconds * GLOW.pulseRate) * GLOW.pulseAlpha})`,
   );
   gradient.addColorStop(1, `rgba(${GLOW_COLOR},0)`);
-  fillGlow(renderer, gradient, {
-    x: center.x - GLOW.halfSize,
-    y: placed.shrine.feetY - GLOW.topLift - placed.camera.y,
+  fillGlow({
+    renderer,
+    gradient,
+    topLeft: {
+      x: center.x - GLOW.halfSize,
+      y: placed.statue.feetY - GLOW.topLift - placed.camera.y,
+    },
   });
 }
 
-function fillGlow(renderer: Renderer, gradient: CanvasGradient, topLeft: Point): void {
+function fillGlow({
+  renderer,
+  gradient,
+  topLeft,
+}: {
+  renderer: Renderer;
+  gradient: CanvasGradient;
+  topLeft: Point;
+}): void {
   renderer.surface.fillStyle = gradient;
   renderer.surface.fillRect(topLeft.x, topLeft.y, GLOW.size, GLOW.size);
 }
 
-function drawShrine(
-  renderer: Renderer,
-  game: Game,
-  placed: { shrine: Placement; camera: Point },
-): void {
+function drawStatue({
+  renderer,
+  game,
+  placed,
+}: {
+  renderer: Renderer;
+  game: Game;
+  placed: { statue: Placement; camera: Point };
+}): void {
   const picture = pictureOf(renderer, STATUE);
-  if (!game.hasDoubleJump) {
-    drawGlow(renderer, game, placed);
+  if (!game.abilities.hasDoubleJump) {
+    drawGlow({ renderer, game, placed });
   }
-  const { shrine, camera } = placed;
+  const { statue, camera } = placed;
   renderer.surface.drawImage(
     picture,
-    snapToPixel(renderer, shrine.centerX - picture.width / 2 - camera.x),
-    snapToPixel(renderer, shrine.feetY - picture.height - camera.y),
+    snapToPixel(renderer, statue.centerX - picture.width / 2 - camera.x),
+    snapToPixel(renderer, statue.feetY - picture.height - camera.y),
   );
 }
 
-export function drawProps(renderer: Renderer, game: Game, camera: Point): void {
+export function drawProps({
+  renderer,
+  game,
+  camera,
+}: {
+  renderer: Renderer;
+  game: Game;
+  camera: Point;
+}): void {
   for (const prop of game.room.props) {
-    drawProp(renderer, game, { prop, camera });
+    drawProp({ renderer, game, placed: { prop, camera } });
   }
-  if (game.room.shrine !== null) {
-    drawShrine(renderer, game, { shrine: game.room.shrine, camera });
+  if (game.room.statue !== null) {
+    drawStatue({ renderer, game, placed: { statue: game.room.statue, camera } });
   }
 }

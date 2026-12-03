@@ -22,7 +22,7 @@ const MIDDLE_ROW = 10;
 
 function gameInMiddle(): Game {
   const game = createTestGame([WIDE]);
-  standAt(game, MIDDLE_COLUMN, MIDDLE_ROW);
+  standAt({ game, column: MIDDLE_COLUMN, row: MIDDLE_ROW });
   return game;
 }
 
@@ -41,7 +41,7 @@ describe('카메라 목표', () => {
 
   it('방 끝을 넘어가지 않는다', () => {
     const game = createTestGame([WIDE]);
-    standAt(game, 0, 0);
+    standAt({ game, column: 0, row: 0 });
     expect(cameraTarget(game)).toEqual({ x: 0, y: 0 });
   });
 });

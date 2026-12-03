@@ -12,7 +12,7 @@
 
 ### 코드베이스 구조
 
-- `src/domain/world/`: 방 정의, 지도 해석, 칸 조회.
+- `src/domain/world/`: 방 정의, 지도 parsing, 칸 조회.
 - `src/domain/game/changeRoom.ts`, `enterRoom.ts`: 방 이동과 방 들어가기.
 - `src/infrastructure/canvas/drawHud.ts`: 미니맵.
 - `src/domain/combat/breakWall.ts`: 벽 치기.
@@ -31,11 +31,11 @@
 
 ### 코드 참조
 
-- 방 해석: `src/domain/world/rooms.ts:117`
-- 방 이동: `src/domain/game/changeRoom.ts:53`
-- 방 들어가기: `src/domain/game/enterRoom.ts:27`
-- 이웃 칸 조회: `src/domain/world/cells.ts:47`
-- 벽 치기: `src/domain/combat/breakWall.ts:33`
+- 방 parsing: `src/domain/world/rooms.ts:175`
+- 방 이동: `src/domain/game/changeRoom.ts:58`
+- 방 들어가기: `src/domain/game/enterRoom.ts:37`
+- 이웃 칸 조회: `src/domain/world/cells.ts:48`
+- 벽 치기: `src/domain/combat/breakWall.ts:37`
 
 ## Technical Decisions
 

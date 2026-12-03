@@ -1,4 +1,5 @@
-import { EMPTY_CELL, ONE_WAY_CELL, SOLID_CELLS, TILE_SIZE } from '../shared/constants';
+import { EMPTY_CELL, ONE_WAY_CELL, SOLID_CELLS } from '../shared/cellKinds';
+import { TILE_SIZE } from '../shared/constants';
 import type { Area, Point, Room } from '../shared/types';
 
 export interface CellView {
@@ -44,7 +45,15 @@ export function findRoomAtWorldCell(rooms: readonly Room[], worldCell: Point): R
  * 그리기용 칸 조회다. 방 밖은 이웃 방의 칸을 보고, 이웃 방도 없으면 바위로 본다.
  * 화면이 방보다 넓어도 허공 없이 이웃 방이 이어져 보인다.
  */
-export function viewCell(rooms: readonly Room[], room: Room, point: Point): CellView {
+export function viewCell({
+  rooms,
+  room,
+  point,
+}: {
+  rooms: readonly Room[];
+  room: Room;
+  point: Point;
+}): CellView {
   const world = { x: room.worldColumn + point.x, y: room.worldRow + point.y };
   const owner = containsWorldCell(room, world) ? room : findRoomAtWorldCell(rooms, world);
   if (owner === undefined) {
@@ -54,4 +63,23 @@ export function viewCell(rooms: readonly Room[], room: Room, point: Point): Cell
     cell: cellAt(owner, { x: world.x - owner.worldColumn, y: world.y - owner.worldRow }),
     area: owner.area,
   };
+}
+
+/**
+ * 방 전체에서 칸 기호가 몇 개 있는지 센다.
+ */
+export function countCells(rooms: readonly Room[], cell: string): number {
+  const countInRoom = (room: Room): number =>
+    room.grid
+      .map((line) => line.join(''))
+      .join('')
+      .split(cell).length - 1;
+  return rooms.reduce((total, room) => total + countInRoom(room), 0);
+}
+
+/**
+ * 칸을 빈 칸으로 만든다. 방 밖의 칸이면 아무것도 하지 않는다.
+ */
+export function clearCell(room: Room, cell: Point): void {
+  room.grid[cell.y]?.splice(cell.x, 1, EMPTY_CELL);
 }

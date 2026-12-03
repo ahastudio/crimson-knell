@@ -3,6 +3,7 @@ import type { Game, Point } from '../../domain/shared/types';
 import { type CellView, isSolidCell, viewCell } from '../../domain/world/cells';
 
 export interface TileSpot {
+  game: Game;
   column: number;
   row: number;
   screen: Point;
@@ -19,19 +20,36 @@ export function visibleSpots(game: Game, camera: Point): TileSpot[] {
   const columns = Math.ceil(game.view.width / TILE_SIZE) + MARGIN_TILES + 1;
   const rows = Math.ceil(game.view.height / TILE_SIZE) + MARGIN_TILES + 1;
   return Array.from({ length: rows * columns }, (_value, index) =>
-    createSpot(game, camera, {
-      x: firstColumn + (index % columns),
-      y: firstRow + Math.floor(index / columns),
+    createSpot({
+      game,
+      camera,
+      cell: {
+        x: firstColumn + (index % columns),
+        y: firstRow + Math.floor(index / columns),
+      },
     }),
   );
 }
 
-export function createSpot(game: Game, camera: Point, cell: Point): TileSpot {
+export function createSpot({
+  game,
+  camera,
+  cell,
+}: {
+  game: Game;
+  camera: Point;
+  cell: Point;
+}): TileSpot {
   const cellAt = (offset: Point): string =>
-    viewCell(game.rooms, game.room, { x: cell.x + offset.x, y: cell.y + offset.y }).cell;
+    viewCell({
+      rooms: game.rooms,
+      room: game.room,
+      point: { x: cell.x + offset.x, y: cell.y + offset.y },
+    }).cell;
   const screen = { x: cell.x * TILE_SIZE - camera.x, y: cell.y * TILE_SIZE - camera.y };
-  const here = viewCell(game.rooms, game.room, cell);
+  const here = viewCell({ rooms: game.rooms, room: game.room, point: cell });
   return {
+    game,
     column: cell.x,
     row: cell.y,
     screen,
