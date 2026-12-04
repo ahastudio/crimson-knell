@@ -51,10 +51,8 @@ const OPEN_RELIC: RoomDefinition = {
   map: ['P.....', '..o...', '######', '######'],
 };
 const SWAMP_COLUMNS = 21;
+const SWAMP_LEFT_END = 2;
 const SWAMP_ROOT_COLUMNS = 3;
-const SWAMP_TOP = 3;
-const SWAMP_DIRT = 24;
-const SWAMP_VARIANTS = 3;
 const CEMETERY_COLUMNS = 28;
 const CHURCH_COLUMNS = 21;
 const SPIKES = 120;
@@ -173,7 +171,7 @@ describe('drawTiles', () => {
     ]).toEqual([true, true, true, true]);
   });
 
-  it('늪은 늪 칸 이미지의 흙 윗면과 흙 가장자리를 그리고 묘지 풀은 그리지 않는다', () => {
+  it('늪은 늪 칸 이미지의 흙 윗면과 흙 가장자리를 그리고 묘지 풀 윗면은 그리지 않는다', () => {
     const renderer = createTestRenderer();
     drawTiles({ renderer, game: createTestGame([SWAMP]), camera: { x: 0, y: 0 } });
     const ids = tileIds({ renderer, picture: 'tiles/swamp', columns: SWAMP_COLUMNS });
@@ -181,10 +179,10 @@ describe('drawTiles', () => {
       renderer,
       picture: 'tiles/cemetery',
       columns: CEMETERY_COLUMNS,
-    }).filter((id) => id >= GRASS_TUFT && id < GRASS_TUFT + GRASS_VARIANTS);
+    }).filter((id) => id >= GRASS_TOP && id < GRASS_TOP + GRASS_VARIANTS);
     expect([
-      ids.some((id) => id >= SWAMP_TOP && id < SWAMP_TOP + SWAMP_VARIANTS),
-      ids.some((id) => id >= SWAMP_DIRT && id < SWAMP_DIRT + SWAMP_VARIANTS),
+      ids.some((id) => id >= SWAMP_LEFT_END && id < SWAMP_COLUMNS),
+      ids.some((id) => id >= SWAMP_COLUMNS && id % SWAMP_COLUMNS >= SWAMP_LEFT_END),
       grass.length,
     ]).toEqual([true, true, 0]);
   });

@@ -55,16 +55,54 @@ function drawCemeteryGround(renderer: Renderer, spot: TileSpot): void {
   drawTile({ renderer, sheet: CEMETERY, placement: { id, at: spot.screen } });
 }
 
-function swampGroundTile(spot: TileSpot): number | null {
-  if (isTop(spot)) {
-    return SWAMP.top + variant(spot, SWAMP_VARIANTS);
-  }
-  return isEdge(spot) || spot.isAirAt(TWO_ABOVE)
-    ? SWAMP.dirt + variant(spot, SWAMP_VARIANTS)
-    : null;
+const SWAMP_FLOOR_ROW = 8;
+const SWAMP_ROOT_EMPTY_ROWS = 1;
+const SWAMP_LEFT_END = 2;
+const SWAMP_RIGHT_END = 6;
+const SWAMP_SOIL_ROWS = 3;
+const SWAMP_DEPTH_LIMIT = 12;
+
+function isGroundAt(spot: TileSpot, offset: Point): boolean {
+  return spot.cellAt(offset) === GROUND_CELL;
 }
 
-function drawSwampGround(renderer: Renderer, spot: TileSpot): void {
+function swampColumn(spot: TileSpot): number {
+  if (!isGroundAt(spot, LEFT)) {
+    return SWAMP_LEFT_END;
+  }
+  return isGroundAt(spot, RIGHT) ? SWAMP.top + variant(spot, SWAMP_VARIANTS) : SWAMP_RIGHT_END;
+}
+
+function groundDepth(spot: TileSpot): number {
+  let depth = 1;
+  while (depth < SWAMP_DEPTH_LIMIT && !spot.isAirAt({ x: 0, y: -(depth + 1) })) {
+    depth += 1;
+  }
+  return depth;
+}
+
+function swampSoilTile(spot: TileSpot): number {
+  const row = 1 + ((groundDepth(spot) - 1) % SWAMP_SOIL_ROWS);
+  return row * SWAMP.columns + swampColumn(spot);
+}
+
+function swampGroundTile(spot: TileSpot): number | null {
+  return isTop(spot) || isEdge(spot) || spot.isAirAt(TWO_ABOVE) ? swampSoilTile(spot) : null;
+}
+
+// 빈 위 여덟 줄과 표면을 올려 그려 단단한 줄이 발 높이에 오게 한다.
+function drawSwampTopSurface(renderer: Renderer, spot: TileSpot): void {
+  drawTile({
+    renderer,
+    sheet: SWAMP,
+    placement: {
+      id: swampColumn(spot),
+      at: { x: spot.screen.x, y: spot.screen.y - SWAMP_FLOOR_ROW },
+    },
+  });
+}
+
+function drawSwampSoil(renderer: Renderer, spot: TileSpot): void {
   const id = swampGroundTile(spot);
   if (id === null) {
     fillCell({ renderer, spot, color: SWAMP.fill });
@@ -76,6 +114,13 @@ function drawSwampGround(renderer: Renderer, spot: TileSpot): void {
 /**
  * 떠 있는 발판 윗면 아래에 흙 한 겹을 더 그려 허공에 뜬 얇은 줄이 아니라 바위 턱처럼 보이게 한다.
  */
+function drawSwampGround(renderer: Renderer, spot: TileSpot): void {
+  drawSwampSoil(renderer, spot);
+  if (isTop(spot)) {
+    drawSwampTopSurface(renderer, spot);
+  }
+}
+
 function drawLedgeBody({
   renderer,
   spot,
@@ -97,9 +142,29 @@ function drawLedgeBody({
   }
 }
 
+function drawGrassTuft(renderer: Renderer, spot: TileSpot): void {
+  if (spot.cellAt(ABOVE) === EMPTY_CELL) {
+    drawTile({
+      renderer,
+      sheet: CEMETERY,
+      placement: {
+        id: CEMETERY.grassTuft + variant(spot, GRASS_VARIANTS),
+        at: { x: spot.screen.x, y: spot.screen.y - TILE_SIZE },
+      },
+    });
+  }
+}
+
 function drawSwampTop(renderer: Renderer, spot: TileSpot): void {
   if (spot.here.cell === ONE_WAY_CELL) {
-    drawTile({ renderer, sheet: SWAMP_ROOT, placement: { id: slabEnd(spot), at: spot.screen } });
+    drawTile({
+      renderer,
+      sheet: SWAMP_ROOT,
+      placement: {
+        id: slabEnd(spot),
+        at: { x: spot.screen.x, y: spot.screen.y - SWAMP_ROOT_EMPTY_ROWS },
+      },
+    });
   }
 }
 
@@ -112,8 +177,8 @@ const GROUND_DRAWERS: Readonly<Record<Area, SpotDrawer>> = {
 };
 
 /**
- * 금 간 벽으로 둘러싸인 유물은 벽이 무너지기 전까지 보이지 않고 금 간 벽으로 그린다.
  */
+// 금 간 벽으로 둘러싸인 유물은 벽이 무너지기 전까지 보이지 않고 금 간 벽으로 그린다.
 function drawRelic(renderer: Renderer, spot: TileSpot): void {
   const isHidden = [LEFT, RIGHT, ABOVE, BELOW].some(
     (offset) => spot.cellAt(offset) === BREAKABLE_CELL,
@@ -201,16 +266,7 @@ function drawCemeteryGrass(renderer: Renderer, spot: TileSpot): void {
       id: CEMETERY.dirt + variant(spot, GRASS_VARIANTS),
     },
   });
-  if (spot.cellAt(ABOVE) === EMPTY_CELL) {
-    drawTile({
-      renderer,
-      sheet: CEMETERY,
-      placement: {
-        id: CEMETERY.grassTuft + variant(spot, GRASS_VARIANTS),
-        at: { x: spot.screen.x, y: spot.screen.y - TILE_SIZE },
-      },
-    });
-  }
+  drawGrassTuft(renderer, spot);
 }
 
 const TOP_DRAWERS: Readonly<Record<Area, SpotDrawer>> = {
