@@ -62,7 +62,7 @@ function refreshDash(game: Game, deltaSeconds: number): void {
 }
 
 /**
- * 대시를 정한다. C 키를 누르면 바라보는 쪽으로 짧게 돌진하고, 돌진하는 동안 중력을 받지 않으며 수정 장벽을 부순다.
+ * C 키로 짧게 돌진한다. 돌진 중에는 중력을 받지 않고 수정 장벽을 부순다.
  * 공중에서는 착지하기 전에 한 번만 쓸 수 있다.
  */
 export function updateDashing({

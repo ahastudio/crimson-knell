@@ -38,7 +38,7 @@ function removeText(window: Window): void {
 }
 
 /**
- * 브라우저의 localStorage로 저장 데이터를 보관한다. 못 읽거나 못 쓰면 저장이 없는 것처럼 동작한다.
+ * localStorage에 저장한다. 못 읽거나 쓰면 저장이 없는 것처럼 동작한다.
  */
 export function createSaveStore(window: Window): SaveStore {
   return {

@@ -26,7 +26,7 @@ function isRemembered(game: Game, cell: Point): boolean {
 }
 
 /**
- * 쉼터 위에 서면 그곳을 되살아날 곳으로 기억하고 체력을 채운다. 이미 기억한 쉼터는 다시 채우지 않는다.
+ * 쉼터에 서면 되살아날 곳으로 기억하고 체력을 채운다.
  */
 export function touchRest(game: Game): void {
   const cell = restCell(game);

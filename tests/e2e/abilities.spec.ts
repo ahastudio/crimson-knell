@@ -36,9 +36,7 @@ interface ClingCase {
   slideLimit: number;
 }
 
-/**
- * 석상을 놓고 그 위에 선 뒤 얻은 능력을 돌려준다. 브라우저로 문자열로 넘어가므로 도우미는 이 함수 안에 둔다.
- */
+// 석상 위에 선 뒤 얻은 능력을 돌려준다. 도우미는 브라우저로 넘어가므로 안에 둔다.
 function standOnStatue(
   hooks: DeveloperHooks,
   statue: StatueCase,

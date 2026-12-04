@@ -83,9 +83,7 @@ const PLATFORM_COLUMN = 2;
 const idOf = (call: unknown[], columns: number): number =>
   Number(call[1]) / TILE_SIZE + (Number(call[2]) / TILE_SIZE) * columns;
 
-/**
- * 떠 있는 발판 첫 칸의 윗면 이미지(번호가 top 범위)을 찾고, 그 바로 아래 칸에 그려진 이미지의 번호를 돌려준다.
- */
+// 떠 있는 발판 첫 칸 아래에 그려진 이미지의 번호를 돌려준다.
 function drawnBelowPlatform(
   area: 'cemetery' | 'swamp',
   sheet: { picture: string; columns: number; top: number },

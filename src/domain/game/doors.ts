@@ -64,7 +64,7 @@ function openDoor(game: Game, cell: string): void {
 }
 
 /**
- * 봉인된 문에 닿았을 때 같은 색 봉인이 있으면 그 방의 같은 문을 모두 연다. 한 번 열면 계속 열려 있다.
+ * 같은 색 봉인이 있으면 문을 방 전체에서 연다. 한 번 열면 유지된다.
  */
 export function touchDoors(game: Game): void {
   for (const cell of cellsAround(game)) {

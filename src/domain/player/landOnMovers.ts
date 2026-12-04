@@ -33,7 +33,7 @@ function isLandingOn({
 }
 
 /**
- * 떨어지는 주인공이 움직이는 발판 윗면을 지났으면 그 위에 세운다. 아래에서는 통과하고 아래 방향키를 누르면 내려간다.
+ * 떨어지는 주인공을 움직이는 발판 위에 세운다. 아래에서는 통과한다.
  */
 export function landOnMovers({
   movers,

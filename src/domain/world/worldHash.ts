@@ -7,7 +7,7 @@ const HEX_RADIX = 16;
 const HASH_DIGITS = 8;
 
 /**
- * 방 데이터 전체의 해시(FNV-1a)다. 저장 데이터가 지금 세계의 것인지 가릴 때 쓴다. 맵이 바뀌면 값이 바뀐다.
+ * 방 데이터 전체의 해시(FNV-1a). 저장 데이터가 지금 세계의 것인지 가린다.
  */
 export function hashWorld(definitions: readonly RoomDefinition[]): string {
   let hash = OFFSET_BASIS;

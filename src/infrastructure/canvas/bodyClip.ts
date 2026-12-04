@@ -38,7 +38,7 @@ function pushAt({ game, edges, y }: { game: Game; edges: BodyEdges; y: number })
 }
 
 /**
- * 몸 이미지가 충돌 상자보다 넓은 자세에서 벽에 파고들어 보이지 않게, 몸 끝이 벽 칸에 들어간 만큼 반대쪽으로 민다.
+ * 넓은 자세의 몸이 벽에 파고들어 보이지 않게 몸 끝을 벽 밖으로 민다.
  */
 export function bodyPushPixels(game: Game, edges: BodyEdges): number {
   const player = game.player;

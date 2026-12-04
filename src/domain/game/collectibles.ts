@@ -64,9 +64,7 @@ const TAKERS: Readonly<Record<string, (game: Game) => void>> = {
   ...Object.fromEntries(SEAL_TAKERS),
 };
 
-/**
- * 능력 석상은 얻은 뒤에도 방에 남는다.
- */
+// 능력 석상은 얻은 뒤에도 방에 남는다.
 function clearUnlessStatue(game: Game, taken: { kind: string; cell: Point }): void {
   if (!ABILITY_STATUES.has(taken.kind)) {
     clearCell(game.room, taken.cell);
@@ -83,7 +81,7 @@ function takeAt(game: Game, cell: Point): void {
 }
 
 /**
- * 주인공 몸에 닿은 유물과 생명 조각을 줍는다. 주운 칸은 비고, 다시 시작해도 돌아오지 않는다.
+ * 닿은 유물과 생명 조각을 줍는다. 다시 시작해도 돌아오지 않는다.
  */
 export function touchCollectibles(game: Game): void {
   for (const row of rowsOf(game.player)) {

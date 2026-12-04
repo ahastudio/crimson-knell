@@ -4,7 +4,7 @@ import { TILE_SIZE } from '../../src/domain/shared/constants';
 import type { Game, Input } from '../../src/domain/shared/types';
 
 /**
- * 실제 물리(updatePlay)로 입력 조합을 테스트해 보는 봇이다. 방을 걸어서 지날 수 있는지 확인하는 데 쓴다.
+ * 실제 물리로 입력 조합을 돌려 방을 걸어서 지날 수 있는지 본다.
  */
 export interface Plan {
   direction: string | null;
@@ -157,7 +157,7 @@ function usesOnlyAbilities(plan: Plan, game: Game): boolean {
 }
 
 /**
- * 시작 칸과 입력 계획의 조합 중 하나라도 목표에 서게 하는지 찾는다. 없는 능력을 쓰는 계획은 건너뛴다.
+ * 입력 계획 중 하나라도 목표에 서게 하는지 찾는다.
  */
 export function canReach(trial: Trial, startColumns: readonly number[]): boolean {
   const probe = trial.makeGame(startColumns[0] ?? 0);
@@ -203,7 +203,7 @@ function climbKeys({
 }
 
 /**
- * 좁은 통로에서 가까운 벽 쪽을 누르고 점프를 번갈아 눌러 벽 점프로 오르는 봇이다. 목표에 서면 참을 돌려준다.
+ * 좁은 통로에서 벽을 번갈아 차며 벽 점프로 오르는 봇.
  */
 export function climbShaft({
   game,
@@ -225,7 +225,7 @@ export function climbShaft({
 }
 
 /**
- * 정해진 키를 정해진 프레임 동안 누른 채 게임을 돌린다. 키를 새로 누른 것은 첫 프레임뿐이다.
+ * 정해진 키를 정해진 프레임 동안 누른 채 게임을 돌린다.
  */
 export function holdKeys({
   game,

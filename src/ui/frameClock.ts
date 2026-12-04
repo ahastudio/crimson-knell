@@ -14,9 +14,7 @@ export function createFrameClock(): FrameClock {
   return { lastTime: null, carriedSeconds: 0, isPaused: false };
 }
 
-/**
- * 지난 프레임부터 흐른 시간을 고정 간격(1/120초)의 갱신 횟수로 바꾼다. 남은 시간은 다음 프레임으로 넘긴다.
- */
+// 흐른 시간을 고정 간격(1/120초) 갱신 횟수로 바꾸고 남은 시간은 넘긴다.
 function elapsedSeconds(clock: FrameClock, time: number): number {
   const elapsed = clock.lastTime === null ? 0 : (time - clock.lastTime) / MILLISECONDS_PER_SECOND;
   clock.lastTime = time;

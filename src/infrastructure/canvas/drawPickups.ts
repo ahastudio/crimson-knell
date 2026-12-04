@@ -84,9 +84,7 @@ function drawStatueGlow({
   );
 }
 
-/**
- * 능력 석상은 능력을 얻은 뒤에도 남고, 얻기 전에만 아우라가 있다.
- */
+// 능력 석상은 능력을 얻은 뒤에도 남고, 얻기 전에만 아우라가 있다.
 function drawAbilityStatue({
   ability,
   look,

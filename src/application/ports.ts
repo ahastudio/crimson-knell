@@ -51,7 +51,7 @@ interface Screen extends GameScreen {
 }
 
 /**
- * UI가 게임을 움직이려고 바깥에서 넘겨받는 Port 묶음이다. 브라우저에서는 Infrastructure가 만들고, 테스트에서는 가짜를 넣는다.
+ * UI가 바깥에서 넘겨받는 Port 묶음. 테스트에서는 가짜를 넣는다.
  */
 export interface Platform {
   screen: Screen;

@@ -27,7 +27,7 @@ function pullLever(game: Game, cell: Point): void {
 }
 
 /**
- * 공격이 닿은 칸에 레버가 있으면 당긴다. 짝이 되는 문은 모든 방에서 열리고, 레버는 켜진 모양으로 남는다.
+ * 공격이 닿은 레버를 당겨 짝 문을 모든 방에서 연다.
  */
 export function pullLevers(game: Game, box: Box): void {
   for (const row of rowsOf(box)) {

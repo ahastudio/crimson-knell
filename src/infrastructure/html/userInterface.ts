@@ -47,7 +47,7 @@ function findElement(document: Document, id: ElementId): HTMLElement {
 }
 
 export function findUserInterface(document: Document): UserInterface {
-  // Object.fromEntries는 키를 string으로 넓힌다. 키는 ELEMENT_IDS 전부이고 빠진 요소는 findElement가 막는다.
+  // Object.fromEntries는 키를 string으로 넓힌다. 요소는 findElement가 보장한다.
   return Object.fromEntries(
     ELEMENT_IDS.map((id) => [id, findElement(document, id)]),
   ) as UserInterface;

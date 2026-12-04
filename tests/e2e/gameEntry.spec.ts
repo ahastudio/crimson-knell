@@ -35,9 +35,7 @@ function startFromTitle(
   return { scene: hooks.app.game.scene, roomId: hooks.app.game.room.id };
 }
 
-/**
- * 주소가 맞는 요청을 붙잡아 두고, 놓아주는 함수를 돌려준다.
- */
+// 주소가 맞는 요청을 붙잡아 두고, 놓아주는 함수를 돌려준다.
 async function holdRequests(page: Page, pattern: string): Promise<() => void> {
   let release = (): void => undefined;
   const gate = new Promise<void>((resolve) => {

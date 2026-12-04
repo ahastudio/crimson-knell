@@ -25,7 +25,7 @@ const LAYOUTS: Readonly<Record<MoverKind, Layout>> = {
 };
 
 /**
- * 표시 칸(왼쪽 위 모서리 좌표)에서 출발하는 움직이는 발판이나 함정을 만든다. 처음에는 오른쪽이나 아래로 간다.
+ * 표시 칸에서 출발하는 움직이는 발판이나 함정을 만든다.
  */
 export function createMover(kind: MoverKind, corner: Point): Mover {
   const layout = LAYOUTS[kind];

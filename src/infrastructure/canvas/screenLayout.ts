@@ -20,9 +20,7 @@ export interface ScreenLayout {
   cssHeight: number;
 }
 
-/**
- * 높이에 맞춘 정수 배율이다. 가로 해상도가 좁은 화면이면 한 단계만(절반으로) 줄여 좌우를 더 보인다.
- */
+// 높이에 맞춘 정수 배율. 좁은 화면은 한 단계 줄여 좌우를 더 보인다.
 function chooseZoom(size: { cssWidth: number; pixelHeight: number }): number {
   const byHeight = Math.round(size.pixelHeight / VIEW_HEIGHT_PIXELS);
   const isNarrow = size.cssWidth <= NARROW_SCREEN_MAX_WIDTH;

@@ -25,10 +25,8 @@ interface LeverCase {
   gate: { roomId: string; row: number; column: number };
 }
 
-/**
- * 땅 위에 문을 세우고, 봉인이 있거나 없는 주인공을 문 옆에 세운 뒤 문 칸이 남았는지 돌려준다.
- * 브라우저로 문자열로 넘어가므로 필요한 도우미는 모두 이 함수 안에 둔다.
- */
+// 땅 위에 문을 세우고 옆에 선 뒤 문 칸 상태를 돌려준다.
+// 브라우저로 문자열로 넘어가므로 필요한 도우미는 모두 이 함수 안에 둔다.
 function standByDoor(hooks: DeveloperHooks, door: DoorCase): string[] {
   const { world, doorColumn, rows } = door;
   function standBeside(): void {
@@ -49,9 +47,7 @@ function standByDoor(hooks: DeveloperHooks, door: DoorCase): string[] {
   return rows.map((row) => hooks.app.game.room.grid[row]?.[doorColumn] ?? '?');
 }
 
-/**
- * 레버를 놓고 그 옆에서 공격한 뒤 레버 칸과 다른 방의 레버 문 칸이 어떻게 되었는지 돌려준다.
- */
+// 레버를 공격한 뒤 레버 칸과 다른 방의 레버 문 칸 상태를 돌려준다.
 function swingAtLever(hooks: DeveloperHooks, lever: LeverCase): { lever: string; gate: string } {
   function gateRoom() {
     return hooks.app.game.rooms.find((room) => room.id === lever.gate.roomId);

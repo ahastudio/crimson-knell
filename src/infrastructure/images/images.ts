@@ -69,7 +69,7 @@ async function downloadQueue(queue: string[], downloads: Downloads): Promise<voi
 }
 
 /**
- * 이미지를 4개씩 나눠 받는다. 작은 정적 서버가 한꺼번에 많은 요청을 받으면 연결을 끊기 때문이고, 실패하면 다시 받는다.
+ * 작은 정적 서버가 연결을 끊지 않게 4개씩 받고, 실패하면 다시 받는다.
  */
 export async function loadPictures({
   names,

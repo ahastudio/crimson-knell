@@ -170,7 +170,7 @@ function createEmptyRoom(definition: RoomDefinition): Room {
 }
 
 /**
- * 지도 문자열을 읽어 방을 만든다. 적, 소품, 시작 위치, 석상 표시는 방 정보로 옮기고 칸에서는 지운다.
+ * 지도 문자열로 방을 만들고 적과 소품 표시는 칸에서 지운다.
  */
 export function parseRoom(definition: RoomDefinition): Room {
   const room = createEmptyRoom(definition);
@@ -189,9 +189,7 @@ export function parseRooms(definitions: readonly RoomDefinition[]): Room[] {
   return definitions.map(parseRoom);
 }
 
-/**
- * 시작 위치가 있는 방을 찾는다.
- */
+// 시작 위치가 있는 방을 찾는다.
 interface StartPoint {
   room: Room;
   placement: Placement;

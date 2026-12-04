@@ -19,9 +19,7 @@ interface MapFrame {
   focus: Point;
 }
 
-/**
- * 미니맵은 플레이어 주변만 보이는 창이다. 창의 가운데가 주인공이고, 세계가 커도 같은 크기로 그린다.
- */
+// 미니맵은 주인공이 가운데인 고정 크기 창이다.
 function mapFrame(game: Game): MapFrame {
   return {
     origin: { x: game.view.width - MAP.width - MAP.margin, y: MAP.margin },

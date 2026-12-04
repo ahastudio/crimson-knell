@@ -20,7 +20,7 @@ function loadImagesInstantly(): void {
 }
 
 function stubCanvas(): void {
-  // jsdom에는 캔버스 2D가 없다. 게임 코드는 DrawingSurface에 있는 것만 쓰므로 기록용 표면으로 대신한다.
+  // jsdom에는 캔버스 2D가 없어 기록용 표면으로 대신한다.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
     () => createRecordingSurface() as unknown as CanvasRenderingContext2D,
   );

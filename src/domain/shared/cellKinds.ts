@@ -18,7 +18,7 @@ export const DASH_STATUE_CELL = 'E';
 const WALL_JUMP_STATUE_CELL = 'W';
 export type StatueAbility = 'hasDash' | 'hasWallJump';
 /**
- * 능력 석상 칸과 그 석상이 주는 능력이다. 줍기(도메인)와 그리기(화면)가 이 표 하나를 읽는다.
+ * 능력 석상 칸과 그 능력. 줍기와 그리기가 같은 표를 읽는다.
  */
 export const ABILITY_STATUES: ReadonlyMap<string, StatueAbility> = new Map<string, StatueAbility>([
   [DASH_STATUE_CELL, 'hasDash'],

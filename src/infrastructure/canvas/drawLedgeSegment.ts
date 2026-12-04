@@ -60,7 +60,7 @@ function drawStoneSegment(renderer: Renderer, segment: LedgeSegment): void {
 }
 
 /**
- * 움직이는 발판 한 칸 폭을 그린다. 늪은 뿌리 발판, 나머지는 윗면 한 장과 그 아래 흙 한 장이다. index는 발판 안의 몇 번째 칸이고 count는 전체 칸 수다.
+ * 움직이는 발판 한 칸을 그린다. 늪은 뿌리, 나머지는 윗면과 흙이다.
  */
 export function drawLedgeSegment(renderer: Renderer, segment: LedgeSegment): void {
   const draw = segment.area === 'swamp' ? drawRootSegment : drawStoneSegment;

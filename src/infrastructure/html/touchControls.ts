@@ -2,9 +2,7 @@ import { KEY_BINDINGS } from '../../domain/input/keyBindings';
 import { readStickKeys, STICK_KEYS, type StickOffset } from '../../domain/input/stick';
 import type { Action } from '../../domain/shared/types';
 
-/**
- * 터치로 누르고 떼는 키를 받는 쪽이다. Application Layer의 KeyListener가 이 모양을 채운다.
- */
+// 터치로 누르고 떼는 키를 받는 쪽.
 interface TouchKeys {
   press: (code: string) => unknown;
   release: (code: string) => void;
@@ -78,9 +76,7 @@ function stopTracking(tracker: Tracker, event: PointerEvent): void {
   }
 }
 
-/**
- * 다른 앱으로 넘어가면 pointerup을 받지 못할 수 있으므로 화면이 가려질 때 손가락을 놓은 것으로 본다.
- */
+// 앱을 옮기면 pointerup이 안 올 수 있어, 가려질 때 손가락을 뗀 것으로 본다.
 function abandonWhenHidden(document: Document, tracker: Tracker): void {
   if (document.hidden) {
     abandonTracking(tracker);
@@ -94,9 +90,7 @@ function listenPointerEnds(document: Document, tracker: Tracker): void {
   document.addEventListener('visibilitychange', () => abandonWhenHidden(document, tracker));
 }
 
-/**
- * 요소를 누른 손가락 하나만 따라간다. 손가락이 요소 밖으로 나가도 뗄 때까지 이어진다.
- */
+// 요소를 누른 손가락 하나만 따라간다. 손가락이 요소 밖으로 나가도 뗄 때까지 이어진다.
 function trackPointer(element: HTMLElement, handlers: PointerHandlers): void {
   const tracker: Tracker = { pointerId: null, handlers };
   element.addEventListener('pointerdown', (event) => startTracking(tracker, event));

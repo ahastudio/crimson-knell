@@ -51,7 +51,7 @@ function touchFlames(game: Game): void {
 }
 
 /**
- * 움직이는 발판과 불덩이 함정을 한 걸음 움직인다. 발판 위에 선 주인공은 함께 움직이고, 불덩이에 닿으면 다친다.
+ * 움직이는 발판과 불덩이 함정을 한 걸음 움직인다.
  */
 export function updateMovers(game: Game, deltaSeconds: number): void {
   for (const mover of game.movers) {

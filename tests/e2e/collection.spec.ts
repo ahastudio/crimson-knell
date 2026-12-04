@@ -18,10 +18,8 @@ interface Status {
   hp: number;
 }
 
-/**
- * 지금 방의 땅 위 한 칸에 줍는 것을 놓고 그 위에 서서 잠깐 시간을 보낸 뒤 상태를 돌려준다.
- * 브라우저로 문자열로 넘어가므로 필요한 도우미는 모두 이 함수 안에 둔다.
- */
+// 땅 위에 줍는 것을 놓고 그 위에 서서 상태를 돌려준다.
+// 브라우저로 문자열로 넘어가므로 필요한 도우미는 모두 이 함수 안에 둔다.
 function standOnPickup(hooks: DeveloperHooks, pickup: Pickup): Status {
   const { spot, before } = pickup;
   function arrange(): void {

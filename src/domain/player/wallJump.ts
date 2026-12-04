@@ -58,7 +58,7 @@ function canCling({ game, input, side }: { game: Game; input: Input; side: numbe
 }
 
 /**
- * 벽 점프를 정한다. 공중에서 벽에 붙어 벽 쪽을 누르면 천천히 미끄러지고, 그때 점프를 누르면 벽을 차고 반대쪽 위로 오른다.
+ * 벽에 붙으면 천천히 미끄러지고, 점프하면 벽을 차고 반대쪽 위로 오른다.
  * 점프 판정보다 먼저 불러야 점프 입력을 이 쪽이 먼저 쓴다.
  */
 export function updateWallJump({

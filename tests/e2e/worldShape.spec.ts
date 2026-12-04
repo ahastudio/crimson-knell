@@ -4,9 +4,7 @@ import { openPlay, runInGame } from './gamePage';
 
 const SHAPE = { rooms: 23, guardians: 5 };
 
-/**
- * 세계의 모양을 읽는다. 종탑(보스)이 가장 위에, 벽 점프 석상이 가장 아래에 있고 중간 보스가 다섯 명이다.
- */
+// 세계 모양을 읽는다. 종탑은 가장 위, 벽 점프 석상은 가장 아래다.
 function readShape(hooks: DeveloperHooks): {
   rooms: number;
   guardians: number;

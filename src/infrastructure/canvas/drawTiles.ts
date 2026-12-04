@@ -111,9 +111,6 @@ function drawSwampSoil(renderer: Renderer, spot: TileSpot): void {
   drawTile({ renderer, sheet: SWAMP, placement: { id, at: spot.screen } });
 }
 
-/**
- * 떠 있는 발판 윗면 아래에 흙 한 겹을 더 그려 허공에 뜬 얇은 줄이 아니라 바위 턱처럼 보이게 한다.
- */
 function drawSwampGround(renderer: Renderer, spot: TileSpot): void {
   drawSwampSoil(renderer, spot);
   if (isTop(spot)) {
@@ -121,6 +118,7 @@ function drawSwampGround(renderer: Renderer, spot: TileSpot): void {
   }
 }
 
+// 허공에 뜬 줄이 아니라 바위 턱으로 보이게 발판 아래에 흙을 더한다.
 function drawLedgeBody({
   renderer,
   spot,
@@ -176,8 +174,6 @@ const GROUND_DRAWERS: Readonly<Record<Area, SpotDrawer>> = {
   swamp: drawSwampGround,
 };
 
-/**
- */
 // 금 간 벽으로 둘러싸인 유물은 벽이 무너지기 전까지 보이지 않고 금 간 벽으로 그린다.
 function drawRelic(renderer: Renderer, spot: TileSpot): void {
   const isHidden = [LEFT, RIGHT, ABOVE, BELOW].some(

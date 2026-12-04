@@ -22,7 +22,7 @@ const LEVER_DRAWERS = [...LEVER_CELLS].flatMap(([leverCell, lever]) => [
 ]);
 
 /**
- * 봉인된 문, 레버 문, 레버(꺼진 것과 켜진 것), 대시로 부수는 수정 장벽, 종탑 문 칸을 이미지로 그린다.
+ * 문, 레버, 수정 장벽, 종탑 문 칸을 그린다.
  */
 export const GATE_CELL_DRAWERS: Readonly<Record<string, SpotDrawer>> = {
   ...Object.fromEntries([...DOOR_DRAWERS, ...GATE_DRAWERS, ...LEVER_DRAWERS]),
