@@ -8,6 +8,7 @@ Domain의 `touchDoors`가 막힌 벽 열기를, `pullLevers`가 장치 당기기
 
 1. 막힌 벽 열기.
 2. 장치로 막힌 벽 열기.
+3. 능력 세 개로 마지막 문 열기.
 
 ## Critical Files
 
@@ -31,6 +32,7 @@ Domain의 `touchDoors`가 막힌 벽 열기를, `pullLevers`가 장치 당기기
 
 ```text
 필요한 아이템을 얻음 → 같은 종류의 막힌 벽에 닿음 → 길이 열림
+능력 세 개를 모두 얻음 → 마지막 문에 닿음 → 길이 열림
 장치를 공격으로 당김 → 다른 방의 짝 벽이 열림
 ```
 
@@ -56,7 +58,7 @@ Room.map  열린 막힌 벽 칸은 빈 칸이 된다
 
 ### Step 1: E2E 테스트
 
-**Red:** `tests/e2e/gates.spec.ts`의 「붉은 봉인이 있으면 붉은 문이 열린다」, 「레버를 공격으로 당기면 다른 방의 레버 문이 열린다」. 가장 먼저 쓰고, 실패하는 것을 본다.
+**Red:** `tests/e2e/gates.spec.ts`의 「붉은 봉인이 있으면 붉은 문이 열린다」, 「레버를 공격으로 당기면 다른 방의 레버 문이 열린다」, `tests/e2e/world.spec.ts`의 「능력 세 개를 모두 모으면 벼랑을 키 입력만으로 올라 종탑에 들어간다」, 「능력이 모자라면 벼랑 위 종탑 문이 닫혀 있어 종탑에 들어가지 못한다」. 가장 먼저 쓰고, 실패하는 것을 본다.
 
 **Green:** `pnpm run test:e2e` - 아래 Step에서 가장 바깥 Layer부터 안쪽 Layer를 stub으로 막아 만들고, 안쪽으로 들어가며 stub을 진짜 구현으로 교체한다. 바로 구현하지 못하는 아래 Layer에는 stub을 다시 붙인다. 마지막 Infrastructure Layer의 Adapter까지 만들면 통과한다.
 
@@ -88,7 +90,7 @@ Room.map  열린 막힌 벽 칸은 빈 칸이 된다
 
 ### Step 5: Domain Layer - 막힌 벽 열기
 
-**Red:** `src/domain/game/doors.test.ts` - 「같은 색 봉인이 있으면 문에 닿을 때 문 칸이 모두 열린다」. 벽과 같은 종류의 아이템이 있고 막힌 벽에 닿으면 Domain이 그 방의 같은 벽 칸을 비워야 한다.
+**Red:** `src/domain/game/doors.test.ts` - 「같은 색 봉인이 있으면 문에 닿을 때 문 칸이 모두 열린다」, 「능력 세 개를 모두 모았으면 닿을 때 열린다」, 「능력이 모자라면 닫혀 있고 몇 개를 모았는지 알려 준다」. 벽과 같은 종류의 아이템이 있거나 능력을 모두 얻고 막힌 벽에 닿으면 Domain이 그 방의 같은 벽 칸을 비워야 한다.
 
 **Green:** `src/domain/game/doors.ts` - `touchDoors`. 안쪽 Layer: `GameScreen`의 그리기를 가짜로 막는다. 교체하는 바깥 stub: 가짜 문 열기.
 
@@ -127,7 +129,7 @@ pnpm run test:e2e
 
 ### Manual Test
 
-1. 조건을 만족해 막힌 길이 열리는지 본다.
+1. 조건을 만족해 막힌 길이 열리는지 본다. 마지막 문은 능력이 세 개일 때만 열린다.
 2. 장치를 당겨 다른 방의 막힌 길이 열리는지 본다.
 
 ## Considerations

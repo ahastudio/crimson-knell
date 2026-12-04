@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { createTestGame, standAt } from '../../../tests/fixtures/gameFixtures';
-import { BELL_DOOR_GUARDIANS } from '../shared/constants';
 import type { Game, RoomDefinition, SealKind } from '../shared/types';
 import { cellAt } from '../world/cells';
 import { touchDoors } from './doors';
@@ -72,28 +71,30 @@ const BELL_ROOM: RoomDefinition = {
   map: ['..........', '....H.....', '.P..H.....', '##########'],
 };
 
-function bellGame(defeated: number): Game {
+function bellGame(abilities: { doubleJump: boolean; dash: boolean; wallJump: boolean }): Game {
   const game = createTestGame([BELL_ROOM]);
   standAt({ game, column: BESIDE_DOOR, row: FEET_ROW });
-  for (let index = 0; index < defeated; index += 1) {
-    game.defeatedGuardians.add(`guardian-${String(index)}`);
-  }
+  Object.assign(game.abilities, {
+    hasDoubleJump: abilities.doubleJump,
+    hasDash: abilities.dash,
+    hasWallJump: abilities.wallJump,
+  });
   return game;
 }
 
 describe('종탑 문', () => {
-  it('중간 보스를 필요한 수만큼 쓰러뜨렸으면 닿을 때 열린다', () => {
-    const game = bellGame(BELL_DOOR_GUARDIANS);
+  it('능력 세 개를 모두 모았으면 닿을 때 열린다', () => {
+    const game = bellGame({ doubleJump: true, dash: true, wallJump: true });
     touchDoors(game);
     expect([1, 2].map((row) => cellAt(game.room, { x: DOOR_COLUMN, y: row }))).toEqual(['.', '.']);
   });
 
-  it('중간 보스가 모자라면 닫혀 있고 몇 명 남았는지 알려 준다', () => {
-    const game = bellGame(1);
+  it('능력이 모자라면 닫혀 있고 몇 개를 모았는지 알려 준다', () => {
+    const game = bellGame({ doubleJump: true, dash: false, wallJump: true });
     touchDoors(game);
     expect([cellAt(game.room, { x: DOOR_COLUMN, y: 1 }), game.message.text]).toEqual([
       'H',
-      `중간 보스 ${String(BELL_DOOR_GUARDIANS)}명을 쓰러뜨려야 열립니다(1/${String(BELL_DOOR_GUARDIANS)}).`,
+      '능력 3개를 모두 모아야 열립니다(2/3).',
     ]);
   });
 });

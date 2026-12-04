@@ -18,6 +18,7 @@ const CHURCH_WALL = {
   walkSeconds: 1.2,
 };
 const CLIMB = {
+  hasAllAbilities: true,
   start: { x: 208, y: 656 },
   routes: [
     { edgeX: 208, targetX: 240 },
@@ -38,6 +39,7 @@ const CLIMB = {
   enterSeconds: 1.5,
 };
 
+    clearRoomAndBreakWall();
 function highestFeetRowWithoutDoubleJump(hooks: DeveloperHooks, attempt: typeof CLIFF_TRY): number {
   const player = hooks.app.game.player;
   hooks.enterRoom('B');
@@ -112,6 +114,10 @@ function climbCliffToBelfry(hooks: DeveloperHooks, climb: typeof CLIMB): string 
   }
   function prepare(): void {
     hooks.app.game.abilities.hasDoubleJump = true;
+    Object.assign(hooks.app.game.abilities, {
+      hasDoubleJump: true,
+      hasDash: climb.hasAllAbilities,
+      hasWallJump: climb.hasAllAbilities,
     hooks.enterRoom('B');
     hooks.app.game.enemies.length = 0;
     hooks.placeAt(climb.start.x, climb.start.y);
@@ -143,8 +149,10 @@ test.describe('방과 능력', () => {
     expect(result).toEqual({ isBroken: true, hasDoubleJump: true });
   });
 
-  test('이단 점프로 벼랑을 키 입력만으로 올라 종탑에 들어간다', async ({ page }) => {
+  test('능력 세 개를 모두 모으면 벼랑을 키 입력만으로 올라 종탑에 들어간다', async ({ page }) => {
     await openPlay(page);
     expect(await runInGame({ page, script: climbCliffToBelfry, argument: CLIMB })).toBe('D');
   });
+  test('능력이 모자라면 벼랑 위 종탑 문이 닫혀 있어 종탑에 들어가지 못한다', async ({ page }) => {
+    expect(await runInGame({ page, script: climbCliffToBelfry, argument })).toBe('B');
 });

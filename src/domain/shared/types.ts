@@ -177,14 +177,11 @@ export interface Checkpoint {
 
 export type AbilityFlag = 'hasDoubleJump' | 'hasDash' | 'hasWallJump';
 
-/**
- * 얻은 능력이다. cheatGranted는 Tab 치트가 준 능력이며 저장하지 않는다.
- */
+// 얻은 능력이다.
 interface Abilities {
   hasDoubleJump: boolean;
   hasDash: boolean;
   hasWallJump: boolean;
-  cheatGranted: Set<AbilityFlag>;
 }
 
 interface Collection {

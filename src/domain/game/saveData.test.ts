@@ -44,16 +44,6 @@ describe('저장 데이터', () => {
     expect(createSave(createTestGame([ROOM]), [ROOM])).toBeNull();
   });
 
-  it('되살리면 치트 기록을 비운다', () => {
-    const save = createSave(restedGame(), [ROOM]);
-    const loaded = createTestGame([ROOM]);
-    loaded.abilities.cheatGranted.add('hasDash');
-    if (save !== null) {
-      applySave(loaded, save);
-    }
-    expect(loaded.abilities.cheatGranted.size).toBe(0);
-  });
-
   it('저장한 것을 새 게임에 되살리면 모은 것과 쉼터와 바뀐 칸이 그대로다', () => {
     const save = createSave(restedGame(), [ROOM]);
     const loaded = createTestGame([ROOM]);
@@ -97,15 +87,5 @@ describe('저장 데이터', () => {
       applySave(loaded, save);
     }
     expect([...loaded.defeatedGuardians]).toEqual(['S']);
-  });
-});
-
-describe('치트로 얻은 능력', () => {
-  it('저장하지 않는다', () => {
-    const game = restedGame();
-    update(game.abilities, { hasWallJump: true });
-    game.abilities.cheatGranted.add('hasDash');
-    const abilities = createSave(game, [ROOM])?.abilities;
-    expect([abilities?.dash, abilities?.wallJump]).toEqual([false, true]);
   });
 });

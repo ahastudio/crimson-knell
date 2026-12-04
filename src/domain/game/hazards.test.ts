@@ -92,14 +92,6 @@ describe('석상', () => {
     ]).toEqual([true, EFFECTS.statueStopSeconds, true]);
   });
 
-  it('치트로 받은 이단 점프도 석상 앞에 서면 진짜로 얻는다', () => {
-    const game = standingIn({ room: STATUE_ROOM, column: STATUE_COLUMN });
-    game.abilities.hasDoubleJump = true;
-    game.abilities.cheatGranted.add('hasDoubleJump');
-    touchStatue(game);
-    expect(game.abilities.cheatGranted.has('hasDoubleJump')).toBe(false);
-  });
-
   it('멀거나 높이가 다르면 얻지 못한다', () => {
     const far = standingIn({ room: STATUE_ROOM, column: SAFE_COLUMN });
     const high = standingIn({ room: STATUE_ROOM, column: STATUE_COLUMN, row: 0 });

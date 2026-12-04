@@ -6,7 +6,7 @@ import { updateInputBuffers, updateJumping } from '../player/jumping';
 import { landOnMovers } from '../player/landOnMovers';
 import { updateRunning } from '../player/running';
 import { updateWallJump } from '../player/wallJump';
-import type { AbilityFlag, Game, Input } from '../shared/types';
+import type { Game, Input } from '../shared/types';
 import { updateEffects, updateEnemies, updateShots } from './actors';
 import { followCamera } from './camera';
 import { changeRoomWhenOutside } from './changeRoom';
@@ -162,27 +162,9 @@ function advance({
   }
 }
 
-const CHEAT_ABILITIES: readonly AbilityFlag[] = ['hasDoubleJump', 'hasDash', 'hasWallJump'];
-
-function grantByCheat(game: Game, ability: AbilityFlag): void {
-  if (!game.abilities[ability]) {
-    game.abilities[ability] = true;
-    game.abilities.cheatGranted.add(ability);
-  }
-}
-
-function grantAbilities(game: Game): void {
-  if (game.isCheating) {
-    for (const ability of CHEAT_ABILITIES) {
-      grantByCheat(game, ability);
-    }
-  }
-}
-
 function toggleSwitches(game: Game, input: Input): void {
   if (isPressed(input, 'cheat')) {
     game.isCheating = !game.isCheating;
-    grantAbilities(game);
   }
   if (isPressed(input, 'help')) {
     game.isHelpOpen = !game.isHelpOpen;

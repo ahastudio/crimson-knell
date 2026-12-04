@@ -43,7 +43,7 @@ function grantAbility({
 
 function takeAbility(ability: StatueAbility): (game: Game) => void {
   return (game) => {
-    if (!game.abilities[ability] || game.abilities.cheatGranted.delete(ability)) {
+    if (!game.abilities[ability]) {
       grantAbility({ game, ability, text: ABILITY_MESSAGES[ability] });
     }
   };

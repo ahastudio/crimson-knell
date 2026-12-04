@@ -25,13 +25,9 @@ export function touchSpikes(game: Game): void {
   }
 }
 
-function isEarnedDoubleJump({ abilities }: Game): boolean {
-  return abilities.hasDoubleJump && !abilities.cheatGranted.has('hasDoubleJump');
-}
-
 function isAtStatue(game: Game): boolean {
   const { statue } = game.room;
-  if (statue === null || isEarnedDoubleJump(game)) {
+  if (statue === null || game.abilities.hasDoubleJump) {
     return false;
   }
   const isNearX =
@@ -43,7 +39,6 @@ function isAtStatue(game: Game): boolean {
 }
 
 function earnDoubleJump(game: Game): void {
-  game.abilities.cheatGranted.delete('hasDoubleJump');
   game.abilities.hasDoubleJump = true;
 }
 

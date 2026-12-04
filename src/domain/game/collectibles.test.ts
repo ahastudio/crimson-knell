@@ -3,7 +3,6 @@ import { createTestGame, standAt } from '../../../tests/fixtures/gameFixtures';
 import { DASH_STATUE_CELL } from '../shared/cellKinds';
 import { HEALTH_FRAGMENTS_PER_HEART, PLAYER } from '../shared/constants';
 import type { Game, RoomDefinition } from '../shared/types';
-import { update } from '../shared/update';
 import { cellAt } from '../world/cells';
 import { touchCollectibles } from './collectibles';
 import { respawn } from './enterRoom';
@@ -84,15 +83,6 @@ describe('능력 석상', () => {
       game.abilities.hasWallJump,
       cellAt(game.room, { x: DASH_STATUE_COLUMN, y: ROW }),
     ]).toEqual([true, false, DASH_STATUE_CELL]);
-  });
-
-  it('치트로 받은 능력도 석상 앞에 서면 진짜로 얻는다', () => {
-    const game = createTestGame([STATUE_ROOM]);
-    update(game.abilities, { hasDash: true });
-    game.abilities.cheatGranted.add('hasDash');
-    standAt({ game, column: DASH_STATUE_COLUMN, row: ROW });
-    touchCollectibles(game);
-    expect(game.abilities.cheatGranted.has('hasDash')).toBe(false);
   });
 
   it('벽 점프 석상에 서면 벽 점프를 얻고 알림이 뜬다', () => {

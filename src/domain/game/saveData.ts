@@ -50,7 +50,7 @@ function changesOf(game: Game, definitions: readonly RoomDefinition[]): Record<s
 }
 
 function isEarned(game: Game, ability: AbilityFlag): boolean {
-  return game.abilities[ability] && !game.abilities.cheatGranted.has(ability);
+  return game.abilities[ability];
 }
 
 function progressOf(game: Game): Omit<SaveData, 'roomId' | 'centerX' | 'feetY' | 'changes'> {
@@ -107,7 +107,6 @@ function applyChanges(game: Game, changes: Record<string, string[]>): void {
 }
 
 function applyProgress(game: Game, save: SaveData): void {
-  game.abilities.cheatGranted.clear();
   update(game.collection, {
     relicCount: save.relicCount,
     healthFragments: save.healthFragments,

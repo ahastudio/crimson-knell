@@ -32,7 +32,6 @@ export function createGame(options: GameOptions): Game {
       hasDoubleJump: false,
       hasDash: false,
       hasWallJump: false,
-      cheatGranted: new Set(),
     },
     maxHp: PLAYER.maxHp,
     collection: {

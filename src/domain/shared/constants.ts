@@ -13,7 +13,6 @@ export const MILLISECONDS_PER_SECOND = 1000;
 export const GUARDIAN_HP = 30;
 export const GUARDIAN_SPEED_FACTOR = 1.7;
 export const GUARDIAN_TOUCH_DAMAGE = 2;
-export const BELL_DOOR_GUARDIANS = 5;
 export const HEALTH_FRAGMENTS_PER_HEART = 4;
 
 export const MOVERS = {

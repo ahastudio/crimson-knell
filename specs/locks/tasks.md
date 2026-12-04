@@ -29,6 +29,7 @@
 - [x] Domain Layer 구현
 - [x] Infrastructure Layer 구현
 - [x] 단계별 컴파일 검증
+- [x] 능력 세 개로 마지막 문 열기
 
 ### Phase 4: Testing ✅
 

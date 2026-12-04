@@ -33,20 +33,13 @@ describe('도움말', () => {
 });
 
 describe('치트', () => {
-  it('Tab을 켜면 모든 능력을 얻는다', () => {
+  it('Tab을 켜도 능력은 얻지 않는다', () => {
     const game = played(createTestGame(), pressed('Tab'));
     expect([
       game.abilities.hasDoubleJump,
       game.abilities.hasDash,
       game.abilities.hasWallJump,
-    ]).toEqual([true, true, true]);
-  });
-
-  it('치트가 준 능력만 기록하고 원래 가진 능력은 기록하지 않는다', () => {
-    const game = createTestGame();
-    game.abilities.hasDash = true;
-    played(game, pressed('Tab'));
-    expect([...game.abilities.cheatGranted].sort()).toEqual(['hasDoubleJump', 'hasWallJump']);
+    ]).toEqual([false, false, false]);
   });
 
   it('Tab을 누르면 켜지고 다시 누르면 꺼진다', () => {

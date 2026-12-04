@@ -9,6 +9,12 @@ function toggleCheat(hooks: DeveloperHooks, seconds: number): boolean[] {
   return [turnedOn, hooks.app.game.isCheating];
 }
 
+function abilitiesAfterCheat(hooks: DeveloperHooks, seconds: number): boolean[] {
+  hooks.step({ seconds, codes: ['Tab'] });
+  const { hasDoubleJump, hasDash, hasWallJump } = hooks.app.game.abilities;
+  return [hasDoubleJump, hasDash, hasWallJump];
+}
+
 const KEY_SECONDS = 0.05;
 
 test.describe('치트', () => {
@@ -19,5 +25,14 @@ test.describe('치트', () => {
       false,
     ]);
     await expect(page.locator('body')).not.toContainText('Tab');
+  });
+
+  test('Tab을 눌러도 능력은 모이지 않는다', async ({ page }) => {
+    await openPlay(page);
+    expect(await runInGame({ page, script: abilitiesAfterCheat, argument: KEY_SECONDS })).toEqual([
+      false,
+      false,
+      false,
+    ]);
   });
 });

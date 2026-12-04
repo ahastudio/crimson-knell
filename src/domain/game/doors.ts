@@ -1,5 +1,5 @@
 import { BELL_DOOR_CELL, DOOR_CELLS, SEAL_NAMES } from '../shared/cellKinds';
-import { BELL_DOOR_GUARDIANS, EFFECTS } from '../shared/constants';
+import { EFFECTS } from '../shared/constants';
 import { say } from '../shared/messages';
 import type { Box, Game, Point } from '../shared/types';
 import { cellAt } from '../world/cells';
@@ -7,6 +7,7 @@ import { columnsOf, rowsOf } from '../world/cellsInBox';
 import { clearAllCells } from '../world/gates';
 
 const REACH_PIXELS = 1;
+const BELL_DOOR_ABILITIES = 3;
 
 function reachBox(game: Game): Box {
   const { x, y, width, height } = game.player;
@@ -29,16 +30,20 @@ function unlock(game: Game, door: { cell: string; name: string }): void {
   say({ message: game.message, text: `${door.name} 문이 열렸습니다.` });
 }
 
+function earnedAbilityCount({ abilities }: Game): number {
+  return [abilities.hasDoubleJump, abilities.hasDash, abilities.hasWallJump].filter(Boolean).length;
+}
+
 function warnBellDoor(game: Game): void {
-  const needed = String(BELL_DOOR_GUARDIANS);
+  const needed = String(BELL_DOOR_ABILITIES);
   say({
     message: game.message,
-    text: `중간 보스 ${needed}명을 쓰러뜨려야 열립니다(${String(game.defeatedGuardians.size)}/${needed}).`,
+    text: `능력 ${needed}개를 모두 모아야 열립니다(${String(earnedAbilityCount(game))}/${needed}).`,
   });
 }
 
 function openBellDoor(game: Game): void {
-  if (game.defeatedGuardians.size >= BELL_DOOR_GUARDIANS) {
+  if (earnedAbilityCount(game) >= BELL_DOOR_ABILITIES) {
     unlock(game, { cell: BELL_DOOR_CELL, name: '종탑' });
     return;
   }
