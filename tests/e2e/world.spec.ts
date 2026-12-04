@@ -11,10 +11,10 @@ const CLIFF_TRY = {
   tileSize: TILE_SIZE,
 };
 const CHURCH_WALL = {
-  feet: { x: 592, y: 304 },
+  feet: { x: 600, y: 336 },
   swings: 4,
   swingSeconds: 0.45,
-  wallCell: { x: 39, y: 17 },
+  wallCell: { x: 39, y: 19 },
   walkSeconds: 1.2,
 };
 const CLIMB = {
@@ -39,7 +39,54 @@ const CLIMB = {
   enterSeconds: 1.5,
 };
 
+const SHAFT_EXIT = {
+  feet: { x: 650, y: 432 },
+  wallColumn: 39,
+  firstBrokenRow: 15,
+  brokenRowCount: 6,
+  frameSeconds: 1 / 60,
+  firstJumpTicks: 15,
+  gapTicks: 2,
+  secondJumpTicks: 17,
+  landTicks: 90,
+  settleSeconds: 0.3,
+};
+
+function leaveStatueShaftLeft(hooks: DeveloperHooks, exit: typeof SHAFT_EXIT): number {
+  const { player } = hooks.app.game;
+  const keys = ['KeyX', 'ArrowLeft'];
+  function hold(ticks: number, codes: string[]): void {
+    for (let tick = 0; tick < ticks; tick += 1) {
+      for (const key of keys.filter((candidate) => !codes.includes(candidate))) {
+        hooks.release(key);
+      }
+      hooks.step({ seconds: exit.frameSeconds, codes, isKeptHeld: true });
+    }
+  }
+  function clearRoomAndBreakWall(): void {
+    hooks.app.game.enemies.length = 0;
+    for (let row = exit.firstBrokenRow; row < exit.firstBrokenRow + exit.brokenRowCount; row += 1) {
+      hooks.app.game.room.grid[row]?.splice(exit.wallColumn, 1, '.');
+    }
+  }
+  function prepare(): void {
+    hooks.enterRoom('C');
+    hooks.app.game.abilities.hasDoubleJump = true;
     clearRoomAndBreakWall();
+    hooks.placeAt(exit.feet.x, exit.feet.y);
+    hooks.step({ seconds: exit.settleSeconds });
+  }
+  function jumpTwiceLeft(): void {
+    hold(exit.firstJumpTicks, ['ArrowLeft', 'KeyX']);
+    hold(exit.gapTicks, ['ArrowLeft']);
+    hold(exit.secondJumpTicks, ['ArrowLeft', 'KeyX']);
+    hold(exit.landTicks, ['ArrowLeft']);
+  }
+  prepare();
+  jumpTwiceLeft();
+  return player.x + player.width / 2;
+}
+
 function highestFeetRowWithoutDoubleJump(hooks: DeveloperHooks, attempt: typeof CLIFF_TRY): number {
   const player = hooks.app.game.player;
   hooks.enterRoom('B');
@@ -113,11 +160,11 @@ function climbCliffToBelfry(hooks: DeveloperHooks, climb: typeof CLIMB): string 
     steerTo(route.targetX);
   }
   function prepare(): void {
-    hooks.app.game.abilities.hasDoubleJump = true;
     Object.assign(hooks.app.game.abilities, {
       hasDoubleJump: true,
       hasDash: climb.hasAllAbilities,
       hasWallJump: climb.hasAllAbilities,
+    });
     hooks.enterRoom('B');
     hooks.app.game.enemies.length = 0;
     hooks.placeAt(climb.start.x, climb.start.y);
@@ -149,10 +196,20 @@ test.describe('방과 능력', () => {
     expect(result).toEqual({ isBroken: true, hasDoubleJump: true });
   });
 
+  test('석상 방에서 이단 점프로 왼쪽 벽을 넘어 나온다', async ({ page }) => {
+    await openPlay(page);
+    const centerX = await runInGame({ page, script: leaveStatueShaftLeft, argument: SHAFT_EXIT });
+    expect(centerX).toBeLessThan(SHAFT_EXIT.wallColumn * TILE_SIZE);
+  });
+
   test('능력 세 개를 모두 모으면 벼랑을 키 입력만으로 올라 종탑에 들어간다', async ({ page }) => {
     await openPlay(page);
     expect(await runInGame({ page, script: climbCliffToBelfry, argument: CLIMB })).toBe('D');
   });
+
   test('능력이 모자라면 벼랑 위 종탑 문이 닫혀 있어 종탑에 들어가지 못한다', async ({ page }) => {
+    await openPlay(page);
+    const argument = { ...CLIMB, hasAllAbilities: false };
     expect(await runInGame({ page, script: climbCliffToBelfry, argument })).toBe('B');
+  });
 });
